@@ -33,10 +33,20 @@ geo-sleuth skill: `ENGINE/vendor/geo-sleuth/SKILL.md`. This file only adds what 
    (reverse image search). Run with `--no-rev` unless the user clearly allowed uploading *this* photo in
    this conversation. Ask once, in one line; an answer about something else ("yes, I put it in the folder")
    is not consent. Map, elevation, satellite and street-view services only receive coordinates.
-2. **Georgian script:** RapidOCR cannot read Georgian (მხედრული). Zoom (`imgprep zoom`) and read it
-   yourself; record it with `--status read` and the zoomed crop as `--file`.
-3. **Overpass is slow and often busy** (40 s – 5 min per query here). One query at a time, generous
-   timeouts or background runs, save results with `--out` and reuse them instead of re-querying.
+2. **Scripts RapidOCR cannot read** (Georgian მხედრული, Armenian, Hebrew, Arabic, Thai, Greek, Cyrillic…):
+   `"ENGINE/geo" ocr_tess read photo.jpg --lang kat+eng --out ocr_tess.json --draw ocr_tess.png`
+   (Tesseract on RapidOCR's text boxes + a whole-image pass). First time on a machine:
+   `"ENGINE/geo" ocr_tess setup --langs kat,eng` (other languages by Tesseract code: hye, heb, ara, tha …).
+   Scene-text OCR is imperfect: treat conf < 70 and `*-up` passes as hypotheses, look at the zoomed crop
+   yourself (`imgprep zoom`), and record what you read with `--status read` and the crop as `--file`.
+3. **Local OSM first.** `"ENGINE/geo" osm_local status` lists the countries stored locally. If one contains
+   your bbox, use `"ENGINE/geo" osm_local geom|find|near` (same Overpass filter syntax, same output format,
+   seconds instead of minutes). Otherwise use `osm.py` (Overpass: 40 s – 5 min per query, often busy; one
+   query at a time, generous timeouts, save with `--out` and reuse). When the country is settled and has no
+   local copy, add it: `"ENGINE/geo" osm_local fetch <ISO> && "ENGINE/geo" osm_local build <ISO>` (run in the
+   background). Local data is as fresh as the extract date it prints; use Overpass for very recent changes.
+   Unlike `osm.py geom`, `osm_local geom` also returns multipolygon relations, and closed area-like ways
+   (landuse, leisure, natural…) come back as polygons.
 4. **OSM land-use is incomplete** (e.g. `landuse=railway` misses big yards in Tbilisi): enumerate from
    the lines themselves — `"ENGINE/geo" track_density rails.geojson --min 6 --out yards.json`.
 5. **Landmark first, then filter all candidates by geometry.** When a unique tall landmark is visible,
@@ -54,6 +64,9 @@ geo-sleuth skill: `ENGINE/vendor/geo-sleuth/SKILL.md`. This file only adds what 
 
 | Tool | Use |
 |---|---|
+| `osm_local status / fetch <ISO> / build <ISO>` | local country extracts (Geofabrik) in `$GEO_DATA_DIR` or `%LOCALAPPDATA%\geo-engine` |
+| `osm_local geom FILTER --bbox s,w,n,e --out f.geojson` · `find` · `near --a F --b F --within M` | Overpass-free queries on a local country |
+| `ocr_tess setup --langs kat,eng` · `ocr_tess read IMG --lang kat+eng --out f.json --draw f.png` · `ocr_tess langs` | Tesseract OCR for scripts RapidOCR can't read; installs Tesseract locally without admin |
 | `track_density rails.geojson [--min 6] [--cell 60] [--out yards.json]` | clusters where many tracks run side by side (rail yards) from `osm geom` lines |
 | `tower_match rails.geojson tall.geojson --x 303,376,437 [--width 1536]` | camera points along yards that explain several towers' x-positions (weak alone) |
 | `geojson_areas file.geojson [--top N] [--out pts.json]` | polygons by area with centroids |

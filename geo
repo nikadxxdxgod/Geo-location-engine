@@ -36,19 +36,17 @@ if [ -z "$GEO_PY" ]; then "$REAL_UV" python install "$UV_PYTHON" >&2; GEO_PY="$(
 export GEO_PY GEO_REAL_UV="$REAL_UV"
 
 name="${1%.py}"; shift
-if [ -f "$CLAUDE_SKILL_DIR/scripts/$name.py" ]; then
-  case "$(uname -s)" in
-    MINGW*|MSYS*|CYGWIN*)
-      # Windows: uv's venv trampoline turns non-ASCII arguments into "?" -> go through tools/uvshim.py
-      export GEO_SHIM_CMD="$(cygpath -w "$ENGINE/tools/uv-shim.cmd")"
-      export UV="$GEO_SHIM_CMD"
-      exec "$GEO_PY" "$ENGINE/tools/uvshim.py" run "$CLAUDE_SKILL_DIR/scripts/$name.py" "$@" ;;
-    *)
-      export UV="$REAL_UV"
-      exec "$REAL_UV" run --quiet "$CLAUDE_SKILL_DIR/scripts/$name.py" "$@" ;;
-  esac
-elif [ -f "$ENGINE/tools/$name.py" ]; then
-  exec "$GEO_PY" "$ENGINE/tools/$name.py" "$@"
-else
-  echo "unknown script: $name (run geo without arguments for the list)" >&2; exit 2
-fi
+if [ -f "$CLAUDE_SKILL_DIR/scripts/$name.py" ]; then target="$CLAUDE_SKILL_DIR/scripts/$name.py"
+elif [ -f "$ENGINE/tools/$name.py" ]; then target="$ENGINE/tools/$name.py"
+else echo "unknown script: $name (run geo without arguments for the list)" >&2; exit 2; fi
+
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*)
+    # Windows: uv's venv trampoline turns non-ASCII arguments into "?" -> go through tools/uvshim.py
+    export GEO_SHIM_CMD="$(cygpath -w "$ENGINE/tools/uv-shim.cmd")"
+    export UV="$GEO_SHIM_CMD"
+    exec "$GEO_PY" "$ENGINE/tools/uvshim.py" run "$target" "$@" ;;
+  *)
+    export UV="$REAL_UV"
+    exec "$REAL_UV" run --quiet "$target" "$@" ;;
+esac

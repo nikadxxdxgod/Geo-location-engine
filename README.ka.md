@@ -41,6 +41,25 @@ Claude-ს მიეცი ფოტო და ჰკითხე: „სად 
 
 შემოწმება: `geo doctor`.
 
+**ლოკალური OSM** (რეკომენდებულია). Overpass-ის მოთხოვნას შეიძლება წუთები დასჭირდეს; ლოკალურ ბაზაზე იგივე მოთხოვნა წამებს იღებს:
+
+```bash
+geo osm_local fetch GE && geo osm_local build GE
+geo osm_local geom '["railway"="rail"]' --bbox 41.62,44.68,41.82,45.05 --out rails.geojson
+```
+
+მონაცემები ინახება `%LOCALAPPDATA%\geo-engine`-ში (ან `$GEO_DATA_DIR`-ში). რეპოში არასდროს ხვდება.
+
+- **ზომა:** საქართველოს 103 MB-იანი ფაილიდან 467 MB-იანი ბაზა მიიღება, აგებას 9 წუთი სჭირდება.
+- **დაფარვის შემოწმება:** ლოკალური ბაზა მოთხოვნას მხოლოდ მაშინ პასუხობს, როცა მთელი არე ქვეყნის საზღვრებშია. სხვა შემთხვევაში Overpass გამოიყენება.
+
+**ქართული OCR** (Tesseract, ადმინისტრატორის უფლებების გარეშე, ~165 MB):
+
+```bash
+geo ocr_tess setup --langs kat,eng
+geo ocr_tess read photo.jpg --lang kat+eng --out ocr_tess.json --draw ocr_tess.png
+```
+
 ლოკალურად ძრავაზე სამუშაოდ:
 
 ```bash

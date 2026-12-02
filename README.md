@@ -48,6 +48,31 @@ Requirements:
 
 Check the setup with `geo doctor` (add `--network` to check service reachability).
 
+### Local OpenStreetMap (optional, recommended)
+
+Overpass queries can take minutes and fail under load. Store a country locally once, and later queries take seconds:
+
+```bash
+geo osm_local fetch GE      # ISO code or Geofabrik id; downloads <country>-latest.osm.pbf (MD5-checked)
+geo osm_local build GE      # SQLite database next to it
+geo osm_local status
+geo osm_local geom '["railway"="rail"]' --bbox 41.62,44.68,41.82,45.05 --out rails.geojson
+```
+
+- **Where the data goes:** `$GEO_DATA_DIR`, or `%LOCALAPPDATA%\geo-engine` (Windows) / `~/.cache/geo-engine` (elsewhere). It is never stored in the repository.
+- **Source:** extracts by [Geofabrik](https://download.geofabrik.de/), data © OpenStreetMap contributors (ODbL).
+- **Size:** the database is about 4–5× the `.pbf`. Georgia: a 103 MB download became a 467 MB database, built in 9 minutes on a 2-core laptop.
+- **Coverage check:** a query runs locally only when the whole bbox lies inside the country's Geofabrik boundary. Otherwise use Overpass, because an empty local answer could be mistaken for "nothing here".
+
+### OCR for other scripts (optional)
+
+RapidOCR reads Latin and CJK text but not Georgian, Armenian, Hebrew, Arabic, Thai and others. For those scripts there is a Tesseract pass:
+
+```bash
+geo ocr_tess setup --langs kat,eng     # installs Tesseract locally (micromamba + conda-forge, no admin), ~165 MB
+geo ocr_tess read photo.jpg --lang kat+eng --out ocr_tess.json --draw ocr_tess.png
+```
+
 ### Working on the engine locally
 
 ```bash
@@ -86,9 +111,9 @@ On Windows, use `geo.cmd` from cmd or PowerShell.
 - [x] Plugin and skill (Georgian and English triggers), launchers, case folders
 - [x] Windows fix for non-ASCII arguments (`tools/uvshim.py`)
 - [x] Rail-yard finder (`tools/track_density.py`)
-- [ ] Local OpenStreetMap extracts per country, so slow Overpass queries are not needed
+- [x] Local OpenStreetMap extracts per country (`tools/osm_local.py`)
 - [ ] Georgia region pack (`regions/ge`)
-- [ ] Georgian OCR
+- [x] OCR for Georgian and other scripts (`tools/ocr_tess.py`)
 - [ ] Landmark-bearing filter as a script tied to the candidate board
 - [ ] Hook that blocks uploads without consent
 - [ ] Test set with known answers

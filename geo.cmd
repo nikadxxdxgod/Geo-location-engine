@@ -33,7 +33,7 @@ shift
 if exist "%CLAUDE_SKILL_DIR%\scripts\%SCRIPT%.py" (
   "%GEO_PY%" "%ENGINE%tools\uvshim.py" run "%CLAUDE_SKILL_DIR%\scripts\%SCRIPT%.py" %1 %2 %3 %4 %5 %6 %7 %8 %9
 ) else if exist "%ENGINE%tools\%SCRIPT%.py" (
-  "%GEO_PY%" "%ENGINE%tools\%SCRIPT%.py" %1 %2 %3 %4 %5 %6 %7 %8 %9
+  "%GEO_PY%" "%ENGINE%tools\uvshim.py" run "%ENGINE%tools\%SCRIPT%.py" %1 %2 %3 %4 %5 %6 %7 %8 %9
 ) else (
   echo unknown script: %SCRIPT%
   exit /b 2
