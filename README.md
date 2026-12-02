@@ -1,19 +1,21 @@
 # Geo Engine
 
-**Find where a photo was taken.** A Claude Code plugin built on
-[geo-sleuth](https://github.com/Oldcircle/geo-sleuth) by Oldcircle, and modified.
+**Find where a photo was taken.** An Agent Skill for AI agents (Claude Code, Codex, Gemini CLI, Cursor,
+GitHub Copilot and others), built on [geo-sleuth](https://github.com/Oldcircle/geo-sleuth) by Oldcircle,
+and modified.
 
 [ქართული](README.ka.md)
 
 > **Based on geo-sleuth.** The geolocation method and most of the code come from geo-sleuth (MIT).
-> This repository packages it as a Claude Code plugin and adds Georgian support, a Windows fix and
-> extra search tools. Everything that was changed or added is listed in [NOTICE.md](NOTICE.md).
+> This repository packages it as one self-contained skill and adds Georgian support, a Windows fix,
+> an upload-consent guard and extra search tools. Everything that was changed or added is listed in
+> [NOTICE.md](NOTICE.md).
 
-Status: **v0.1, work in progress** (see [Roadmap](#roadmap)).
+Status: **v0.2, work in progress** (see [Roadmap](#roadmap)).
 
 ## What it does
 
-Give Claude a photo and ask *"where was this taken?"* (or in Georgian, *„სად არის გადაღებული?“*).
+Give your agent a photo and ask *"where was this taken?"* (or in Georgian, *„სად არის გადაღებული?“*).
 The agent follows the geo-sleuth method:
 
 - it reads the photo: text, signs and landmarks;
@@ -32,12 +34,37 @@ First real test: a window photo with no EXIF data and no readable text except le
 
 ## Install
 
-In Claude Code:
+Everything the skill needs is in one folder, [`skills/geo/`](skills/geo/). Installing it means putting that folder where your agent looks for skills.
+
+**Any agent**, with the [skills CLI](https://github.com/vercel-labs/skills):
+
+```bash
+npx skills add nikadxxdxgod/Geo-location-engine       # asks which agents; -g installs for your user
+```
+
+**By hand:** copy `skills/geo` into the agent's skills folder, keeping the name `geo`:
+
+| Agent | Folder for your user |
+|---|---|
+| Claude Code | `~/.claude/skills/geo` (or use the plugin below) |
+| Codex CLI | `~/.agents/skills/geo` (older versions: `~/.codex/skills/geo`) |
+| Gemini CLI | `~/.gemini/skills/geo` or `~/.agents/skills/geo` |
+| Others | the agent's skills folder (`npx skills add` knows them) |
+
+```bash
+git clone https://github.com/nikadxxdxgod/Geo-location-engine
+cp -r Geo-location-engine/skills/geo ~/.agents/skills/geo
+```
+
+**Claude Code plugin:**
 
 ```text
 /plugin marketplace add nikadxxdxgod/Geo-location-engine
 /plugin install geo-engine@geo-engine
 ```
+
+**Agents without skills:** open the agent in a clone of this repository. [AGENTS.md](AGENTS.md) points it
+to the skill; or tell it *"read skills/geo/SKILL.md and follow it"*.
 
 Requirements:
 
@@ -45,8 +72,9 @@ Requirements:
 - Google Chrome or Playwright Chromium, only for reverse image search.
 - About 2.5 GB of disk for Python packages and the CLIP/DINOv2 models, plus caches per photo.
 - No GPU is needed. The models run on the CPU, slowly.
+- An agent that can run shell commands and look at image files.
 
-Check the setup with `geo doctor` (add `--network` to check service reachability).
+Check the setup with `skills/geo/geo doctor` (add `--network` to check service reachability).
 
 ### Local OpenStreetMap (optional, recommended)
 
@@ -58,6 +86,8 @@ geo osm_local build GE      # SQLite database next to it
 geo osm_local status
 geo osm_local geom '["railway"="rail"]' --bbox 41.62,44.68,41.82,45.05 --out rails.geojson
 ```
+
+`geo` here means the launcher `skills/geo/geo` (`geo.cmd` in cmd or PowerShell).
 
 - **Where the data goes:** `$GEO_DATA_DIR`, or `%LOCALAPPDATA%\geo-engine` (Windows) / `~/.cache/geo-engine` (elsewhere). It is never stored in the repository.
 - **Source:** extracts by [Geofabrik](https://download.geofabrik.de/), data © OpenStreetMap contributors (ODbL).
@@ -73,57 +103,59 @@ geo ocr_tess setup --langs kat,eng     # installs Tesseract locally (micromamba 
 geo ocr_tess read photo.jpg --lang kat+eng --out ocr_tess.json --draw ocr_tess.png
 ```
 
-### Working on the engine locally
+## Use
+
+Share the photo with your agent and ask where it was taken. The `geo` skill handles everything from there.
+
+By hand, from a clone:
+
+```bash
+G="$PWD/skills/geo/geo"                    # cmd / PowerShell: skills\geo\geo.cmd
+D=$("$G" case my-photo) && cd "$D"         # cases/<date>-my-photo/ (in an installed copy: ./geo-cases/…)
+cp ~/Pictures/photo.jpg photo.jpg
+"$G" intake photo.jpg --out-dir intake     # metadata, crops, OCR; no upload without --allow-upload
+"$G" board init --photo photo.jpg          # candidate board
+"$G"                                       # list of all scripts and tools
+```
+
+### Working on the engine
 
 ```bash
 git clone https://github.com/nikadxxdxgod/Geo-location-engine "Geo Engine"
 cd "Geo Engine"
 git config core.hooksPath scripts/hooks      # privacy guard, see below
-node scripts/register-local.mjs              # load this folder as a plugin in new Claude Code sessions
+node scripts/register-local.mjs              # Claude Code: load this folder as a plugin in new sessions
 ```
 
-## Use
-
-In Claude Code: share the photo and ask where it was taken. The `geo` skill handles everything from there.
-
-By hand:
-
-```bash
-D=$(./geo case my-photo) && cd "$D"                    # cases/<date>-my-photo/
-cp ~/Pictures/photo.jpg photo.jpg
-../../geo intake photo.jpg --out-dir intake --no-rev   # metadata, crops, OCR; no upload
-../../geo board init --photo photo.jpg                 # candidate board
-../../geo                                              # list of all scripts and tools
-```
-
-On Windows, use `geo.cmd` from cmd or PowerShell.
+Rules for changes are in [AGENTS.md](AGENTS.md).
 
 ## Privacy and responsible use
 
-- **Uploads:** reverse image search sends the photo to Baidu and Yandex. The skill keeps it off unless you allow it for that photo. The other services only receive coordinates.
+- **Uploads:** reverse image search sends the photo to Baidu and Yandex. The launcher blocks it unless the call carries `--allow-upload`, which the skill adds only when you allow it for that photo. The other services only receive coordinates.
 - **Cases:** a solved case can show where someone lives, so cases never leave your computer:
-  - `cases/` is git-ignored;
+  - case folders are git-ignored (`cases/`, `geo-cases/`, each with its own `.gitignore`);
   - the pre-commit hook blocks photos, caches, files over 5 MB, personal e-mail addresses and non-noreply authors.
 - Use it on your own photos or ones you have permission to analyze. Never use it to find people who have not agreed to be found.
 
 ## Roadmap
 
-- [x] Plugin and skill (Georgian and English triggers), launchers, case folders
+- [x] One self-contained skill for any agent, plus a Claude Code plugin (Georgian and English triggers)
+- [x] Launchers, case folders, upload-consent guard (`skills/geo/tools/launch.py`)
 - [x] Windows fix for non-ASCII arguments (`tools/uvshim.py`)
 - [x] Rail-yard finder (`tools/track_density.py`)
 - [x] Local OpenStreetMap extracts per country (`tools/osm_local.py`)
-- [ ] Georgia region pack (`regions/ge`)
 - [x] OCR for Georgian and other scripts (`tools/ocr_tess.py`)
+- [ ] Georgia region pack (`regions/ge`)
 - [ ] Landmark-bearing filter as a script tied to the candidate board
-- [ ] Hook that blocks uploads without consent
-- [ ] Test set with known answers
+- [ ] Team mode: several agents on one case (second opinion, blind ensemble, split work)
+- [ ] Test set with known answers, run on several agents
 - [ ] Offer the Georgia pack and the Windows fix to geo-sleuth upstream
 
 ## License
 
 MIT, see [LICENSE](LICENSE).
 
-- `vendor/geo-sleuth/` is geo-sleuth, MIT, Copyright (c) 2026 Oldcircle.
+- `skills/geo/vendor/geo-sleuth/` is geo-sleuth, MIT, Copyright (c) 2026 Oldcircle.
 - Tables derived from Wikipedia are CC BY-SA 4.0.
 - OpenStreetMap results: © OpenStreetMap contributors.
 

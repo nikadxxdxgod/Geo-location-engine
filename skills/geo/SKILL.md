@@ -5,66 +5,77 @@ description: "Geo Engine — find where a photo was taken (photo geolocation / g
 
 # Geo Engine
 
-Engine root (ENGINE): two levels above this skill's base directory. The method lives in the vendored
-geo-sleuth skill: `ENGINE/vendor/geo-sleuth/SKILL.md`. This file only adds what Geo Engine changes.
+`SKILL_DIR` below means the folder that contains this file. Everything the skill needs is inside it:
+the launcher (`geo`, `geo.cmd`), the engine tools (`tools/`), the vendored geo-sleuth method
+(`vendor/geo-sleuth/`) and Geo Engine's region packs (`regions/`). This file works with any agent that can
+run shell commands and open image files; it only adds what Geo Engine changes in the geo-sleuth method.
 
 ## 1. Before the first command
 
-1. Read `ENGINE/vendor/geo-sleuth/SKILL.md` in full and follow its flow, hard rules, confidence tiers and
-   stopping conditions. Read its `references/*.md` when its table points there.
-2. **Run every geo-sleuth script through the launcher**, never `uv run ${CLAUDE_SKILL_DIR}/scripts/…` directly
-   (on Windows uv turns non-ASCII arguments such as Georgian names into `?`; the launcher fixes it, and the
-   engine path contains spaces):
-   - Git Bash / Linux / macOS: `"ENGINE/geo" <script> [args]` — e.g. `"ENGINE/geo" intake photo.jpg --out-dir intake --no-rev`
-   - cmd / PowerShell: `& "ENGINE\geo.cmd" <script> [args]`
-   - `references/` paths in geo-sleuth mean `ENGINE/vendor/geo-sleuth/references/`.
-3. First use on a machine, or after a runtime failure: `"ENGINE/geo" doctor` (`--network` for services).
-   Python 3.12 is used on purpose (`UV_PYTHON=3.12`): the OCR package has no wheels for 3.13+.
+1. Read `SKILL_DIR/vendor/geo-sleuth/METHOD.md` in full (geo-sleuth's own SKILL.md, renamed so it is not
+   loaded as a second skill) and follow its flow, hard rules, confidence tiers and stopping conditions.
+   Its `references/…` paths mean `SKILL_DIR/vendor/geo-sleuth/references/…`; read them when its table points there.
+2. **Run every script through the launcher.** Where the method writes
+   `uv run ${CLAUDE_SKILL_DIR}/scripts/<script>.py <args>`, run instead:
+   - bash / zsh / Git Bash: `"SKILL_DIR/geo" <script> <args>`, e.g. `"SKILL_DIR/geo" board init --photo photo.jpg`
+   - cmd / PowerShell: `& "SKILL_DIR\geo.cmd" <script> <args>`
+
+   The launcher finds uv and Python 3.12, keeps non-ASCII arguments intact on Windows (uv turns Georgian
+   names into `?` otherwise), handles paths with spaces, adds Geo Engine's region packs and enforces the
+   upload rule below. `"SKILL_DIR/geo"` without arguments lists every script and tool.
+3. First use on a machine, or after a runtime failure: `"SKILL_DIR/geo" doctor` (`--network` checks services).
 
 ## 2. One folder per photo
 
-`D=$("ENGINE/geo" case <short-name>) && cd "$D"` creates `cases/<date>-<name>/` (or `$GEO_CASES_DIR/…`).
-**Copy** the user's photo there as `photo.jpg` (never move or edit the original). All scripts write
-`board.json`, `.geo-cache/` and outputs into the current directory. `cases/` is never committed.
+`D=$("SKILL_DIR/geo" case <short-name>) && cd "$D"` creates `<date>-<name>/` in `$GEO_CASES_DIR`, in `cases/`
+of a Geo Engine checkout, or else in `./geo-cases/` (with a `.gitignore` so git never picks it up).
+**Copy** the user's photo there as `photo.jpg`; never move or edit the original. All scripts write
+`board.json`, `.geo-cache/` and their outputs into the current directory.
 
 ## 3. Rules Geo Engine adds
 
-1. **Uploading needs explicit consent.** `intake.py` without `--no-rev` uploads the photo to Baidu and Yandex
-   (reverse image search). Run with `--no-rev` unless the user clearly allowed uploading *this* photo in
-   this conversation. Ask once, in one line; an answer about something else ("yes, I put it in the folder")
-   is not consent. Map, elevation, satellite and street-view services only receive coordinates.
+1. **Uploading needs explicit consent.** Reverse image search sends the photo to Baidu and Yandex. The launcher
+   runs `intake` with `--no-rev` and refuses `revimg <image>` unless you add `--allow-upload`. Add it only when
+   the user clearly allowed uploading *this* photo in this conversation. Ask once, in one line; an answer about
+   something else ("yes, I put it in the folder") is not consent. Sending the photo or its crops to any other
+   online service or AI model is an upload too. Map, elevation, satellite and street-view services only
+   receive coordinates; keyword search (`revimg --query …` without images) sends only the words.
 2. **Scripts RapidOCR cannot read** (Georgian მხედრული, Armenian, Hebrew, Arabic, Thai, Greek, Cyrillic…):
-   `"ENGINE/geo" ocr_tess read photo.jpg --lang kat+eng --out ocr_tess.json --draw ocr_tess.png`
+   `"SKILL_DIR/geo" ocr_tess read photo.jpg --lang kat+eng --out ocr_tess.json --draw ocr_tess.png`
    (Tesseract on RapidOCR's text boxes + a whole-image pass). First time on a machine:
-   `"ENGINE/geo" ocr_tess setup --langs kat,eng` (other languages by Tesseract code: hye, heb, ara, tha …).
+   `"SKILL_DIR/geo" ocr_tess setup --langs kat,eng` (other languages by Tesseract code: hye, heb, ara, tha …).
    Scene-text OCR is imperfect: treat conf < 70 and `*-up` passes as hypotheses, look at the zoomed crop
    yourself (`imgprep zoom`), and record what you read with `--status read` and the crop as `--file`.
-3. **Local OSM first.** `"ENGINE/geo" osm_local status` lists the countries stored locally. If one contains
-   your bbox, use `"ENGINE/geo" osm_local geom|find|near` (same Overpass filter syntax, same output format,
-   seconds instead of minutes). Otherwise use `osm.py` (Overpass: 40 s – 5 min per query, often busy; one
-   query at a time, generous timeouts, save with `--out` and reuse). When the country is settled and has no
-   local copy, add it: `"ENGINE/geo" osm_local fetch <ISO> && "ENGINE/geo" osm_local build <ISO>` (run in the
-   background). Local data is as fresh as the extract date it prints; use Overpass for very recent changes.
-   Unlike `osm.py geom`, `osm_local geom` also returns multipolygon relations, and closed area-like ways
+3. **Local OSM first.** `"SKILL_DIR/geo" osm_local status` lists the countries stored locally. If one contains
+   your bbox, use `osm_local geom|find|near` (same Overpass filter syntax, same output format, seconds instead
+   of minutes). Otherwise use `osm` (Overpass: 40 s – 5 min per query, often busy; one query at a time,
+   generous timeouts, save with `--out` and reuse). When the country is settled and has no local copy, add it:
+   `"SKILL_DIR/geo" osm_local fetch <ISO>` then `osm_local build <ISO>` (minutes; run in the background).
+   Local data is as fresh as the extract date it prints; use Overpass for very recent changes.
+   Unlike `osm geom`, `osm_local geom` also returns multipolygon relations, and closed area-like ways
    (landuse, leisure, natural…) come back as polygons.
-4. **OSM land-use is incomplete** (e.g. `landuse=railway` misses big yards in Tbilisi): enumerate from
-   the lines themselves — `"ENGINE/geo" track_density rails.geojson --min 6 --out yards.json`.
+4. **OSM land-use is incomplete** (e.g. `landuse=railway` misses big rail yards): enumerate from the lines
+   themselves — `"SKILL_DIR/geo" track_density rails.geojson --min 6 --out yards.json`.
 5. **Landmark first, then filter all candidates by geometry.** When a unique tall landmark is visible,
    confirm its identity with Street View (`gsv sheet --points … --toward <landmark>`), then test every
    candidate area for whether that landmark can fall where it is in the frame (bearing vs. heading,
    phone main camera ≈ 26 mm ⇒ f ≈ 1.0 × image width in px for a portrait 3:4 frame, ≈ 0.75 × width
    for a landscape 4:3 frame; zoomed shots are longer). Use a second landmark or a building edge as an
-   independent constraint.
-   `tower_match` alone matches too many places in a dense city; use it only with other constraints.
-6. **Report in the user's language** (Georgian for this user), with the evidence image, coordinates ± radius,
-   heading, the tier table and what is not settled. Keep `board.py check` green before reporting.
+   independent constraint. `tower_match` alone matches too many places in a dense city; use it only with
+   other constraints.
+6. **Report in the user's language**, with the evidence image, coordinates ± radius, heading, the tier table
+   and what is not settled. Keep `board check` green before reporting.
 7. **Context:** images are expensive. One photo per session; look at crops and contact sheets, not every tile.
+8. **Privacy:** never write a case's place, coordinates or photos into files that are shared or committed
+   (READMEs, examples, issues): a solved case can show where someone lives. Use it only on photos the user
+   may analyze, never to find a person who has not agreed to be found.
 
-## 4. Engine tools (`"ENGINE/geo" <tool>`)
+## 4. Engine tools (`"SKILL_DIR/geo" <tool>`)
 
 | Tool | Use |
 |---|---|
-| `osm_local status / fetch <ISO> / build <ISO>` | local country extracts (Geofabrik) in `$GEO_DATA_DIR` or `%LOCALAPPDATA%\geo-engine` |
+| `case <name>` · `path` | new case folder · print `SKILL_DIR` |
+| `osm_local status / fetch <ISO> / build <ISO>` | local country extracts (Geofabrik) in `$GEO_DATA_DIR`, `%LOCALAPPDATA%\geo-engine` or `~/.cache/geo-engine` |
 | `osm_local geom FILTER --bbox s,w,n,e --out f.geojson` · `find` · `near --a F --b F --within M` | Overpass-free queries on a local country |
 | `ocr_tess setup --langs kat,eng` · `ocr_tess read IMG --lang kat+eng --out f.json --draw f.png` · `ocr_tess langs` | Tesseract OCR for scripts RapidOCR can't read; installs Tesseract locally without admin |
 | `track_density rails.geojson [--min 6] [--cell 60] [--out yards.json]` | clusters where many tracks run side by side (rail yards) from `osm geom` lines |
@@ -78,4 +89,3 @@ A window photo over a rail yard, no EXIF, no upload: railway lettering → count
 `track_density` → 33 yard clusters; Street View confirmed a landmark tower; only one yard puts that tower
 at its observed angle (−17°) when looking across the tracks; a nearby block's edge gave the second
 constraint (35.4° measured vs 35.5° computed). Reported ±100 m; the true position was ~10 m away.
-Never write a case's place, coordinates or photos into tracked files: they can reveal where someone lives.

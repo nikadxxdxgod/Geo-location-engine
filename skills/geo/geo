@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Geo Engine launcher (Git Bash / Linux / macOS).
+#   geo                      list scripts and tools
+#   geo <script> [args]      run a geo-sleuth script or an engine tool
+#   geo case <name>          create a case folder and print its path
+# This file only finds uv and Python 3.12; the rest is in tools/launch.py.
+# Scripts write board.json and .geo-cache/ into the current directory: cd into the case folder first.
+set -euo pipefail
+
+SKILL="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export PYTHONUTF8=1 PYTHONIOENCODING=utf-8
+export UV_PYTHON="${UV_PYTHON:-3.12}"        # rapidocr-onnxruntime has no wheels for 3.13+
+
+# uv: PATH first, then the portable Windows install
+if command -v uv >/dev/null 2>&1; then REAL_UV="$(command -v uv)"
+elif [ -n "${LOCALAPPDATA:-}" ] && [ -x "$LOCALAPPDATA/Programs/uv/uv.exe" ]; then REAL_UV="$LOCALAPPDATA/Programs/uv/uv.exe"
+else echo "uv not found: https://docs.astral.sh/uv/getting-started/installation/" >&2; exit 1; fi
+if command -v cygpath >/dev/null 2>&1; then REAL_UV="$(cygpath -w "$REAL_UV")"; SKILL_PY="$(cygpath -w "$SKILL/tools/launch.py")"
+else SKILL_PY="$SKILL/tools/launch.py"; fi
+
+GEO_PY="$("$REAL_UV" python find "$UV_PYTHON" 2>/dev/null || true)"
+if [ -z "$GEO_PY" ]; then "$REAL_UV" python install "$UV_PYTHON" >&2; GEO_PY="$("$REAL_UV" python find "$UV_PYTHON")"; fi
+export GEO_PY GEO_REAL_UV="$REAL_UV"
+
+exec "$GEO_PY" "$SKILL_PY" "$@"

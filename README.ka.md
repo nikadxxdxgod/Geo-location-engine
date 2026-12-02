@@ -1,18 +1,20 @@
 # Geo Engine — ფოტოს ადგილის პოვნა
 
-Claude Code-ის პლაგინი. აწყობილია და შეცვლილია Oldcircle-ის [geo-sleuth](https://github.com/Oldcircle/geo-sleuth)-ის საფუძველზე.
+სკილი (Agent Skill) AI აგენტებისთვის: Claude Code, Codex, Gemini CLI, Cursor, GitHub Copilot და სხვები.
+აწყობილია და შეცვლილია Oldcircle-ის [geo-sleuth](https://github.com/Oldcircle/geo-sleuth)-ის საფუძველზე.
 
 [English](README.md)
 
 > **geo-sleuth-ზეა აწყობილი.** გეოლოკაციის მეთოდი და კოდის უმეტესი ნაწილი geo-sleuth-ისაა (MIT).
-> ეს რეპო მას Claude Code-ის პლაგინად აწყობს და ამატებს: ქართულის მხარდაჭერას, Windows-ის გასწორებას და
-> ძებნის დამატებით ინსტრუმენტებს. ყველა ცვლილება და დამატება ჩამოწერილია [NOTICE.md](NOTICE.md)-ში.
+> ეს რეპო მას ერთ დამოუკიდებელ სკილად აწყობს და ამატებს: ქართულის მხარდაჭერას, Windows-ის გასწორებას,
+> ატვირთვის თანხმობის დაცვას და ძებნის დამატებით ინსტრუმენტებს. ყველა ცვლილება და დამატება ჩამოწერილია
+> [NOTICE.md](NOTICE.md)-ში.
 
-სტატუსი: **v0.1, მუშავდება.**
+სტატუსი: **v0.2, მუშავდება.**
 
 ## რას აკეთებს
 
-Claude-ს მიეცი ფოტო და ჰკითხე: „სად არის გადაღებული?“
+აგენტს მიეცი ფოტო და ჰკითხე: „სად არის გადაღებული?“
 
 პასუხად მიიღებ:
 - კოორდინატს ± ცდომილებით;
@@ -29,17 +31,39 @@ Claude-ს მიეცი ფოტო და ჰკითხე: „სად 
 
 ## დაყენება
 
+სკილს რაც სჭირდება, ყველაფერი ერთ საქაღალდეშია: [`skills/geo/`](skills/geo/). დაყენება ნიშნავს, რომ ეს საქაღალდე აგენტის სკილების საქაღალდეში მოხვდეს.
+
+**ნებისმიერი აგენტი**, [skills CLI](https://github.com/vercel-labs/skills)-ით:
+
+```bash
+npx skills add nikadxxdxgod/Geo-location-engine       # იკითხავს, რომელ აგენტებზე; -g = მთელ მომხმარებელზე
+```
+
+**ხელით:** `skills/geo` დააკოპირე აგენტის სკილების საქაღალდეში, სახელით `geo`:
+
+| აგენტი | საქაღალდე |
+|---|---|
+| Claude Code | `~/.claude/skills/geo` (ან ქვემოთ პლაგინი) |
+| Codex CLI | `~/.agents/skills/geo` (ძველ ვერსიებში `~/.codex/skills/geo`) |
+| Gemini CLI | `~/.gemini/skills/geo` ან `~/.agents/skills/geo` |
+| სხვები | აგენტის სკილების საქაღალდე (`npx skills add`-მა იცის) |
+
+**Claude Code-ის პლაგინი:**
+
 ```text
 /plugin marketplace add nikadxxdxgod/Geo-location-engine
 /plugin install geo-engine@geo-engine
 ```
 
+**აგენტი სკილების გარეშე:** გახსენი აგენტი ამ რეპოს ასლში. [AGENTS.md](AGENTS.md) მას სკილზე მიუთითებს. ან უთხარი: „წაიკითხე skills/geo/SKILL.md და მიჰყევი“.
+
 რა სჭირდება:
 - **uv** და **curl**. Python 3.12-ს და პაკეტებს uv თვითონ დააყენებს.
 - **Chrome**, მხოლოდ მსგავსი სურათების ძებნისთვის.
 - **~2.5 GB** დისკზე.
+- აგენტი, რომელსაც ბრძანებების გაშვება და სურათების ნახვა შეუძლია.
 
-შემოწმება: `geo doctor`.
+შემოწმება: `skills/geo/geo doctor`.
 
 **ლოკალური OSM** (რეკომენდებულია). Overpass-ის მოთხოვნას შეიძლება წუთები დასჭირდეს; ლოკალურ ბაზაზე იგივე მოთხოვნა წამებს იღებს:
 
@@ -47,6 +71,8 @@ Claude-ს მიეცი ფოტო და ჰკითხე: „სად 
 geo osm_local fetch GE && geo osm_local build GE
 geo osm_local geom '["railway"="rail"]' --bbox 41.62,44.68,41.82,45.05 --out rails.geojson
 ```
+
+`geo` აქ ნიშნავს `skills/geo/geo`-ს (cmd-სა და PowerShell-ში `geo.cmd`).
 
 მონაცემები ინახება `%LOCALAPPDATA%\geo-engine`-ში (ან `$GEO_DATA_DIR`-ში). რეპოში არასდროს ხვდება.
 
@@ -64,13 +90,15 @@ geo ocr_tess read photo.jpg --lang kat+eng --out ocr_tess.json --draw ocr_tess.p
 
 ```bash
 git config core.hooksPath scripts/hooks
-node scripts/register-local.mjs
+node scripts/register-local.mjs              # Claude Code: ეს საქაღალდე პლაგინად ჩაიტვირთება
 ```
+
+ცვლილებების წესები: [AGENTS.md](AGENTS.md).
 
 ## კონფიდენციალურობა
 
-- **ატვირთვა:** მსგავსი სურათების ძებნა ფოტოს Baidu-სა და Yandex-ზე ტვირთავს. სკილი ამას მხოლოდ შენი ცალსახა თანხმობით აკეთებს.
-- **საქმეები** (`cases/`) git-ში არ ხვდება. pre-commit ჰუკი ბლოკავს:
+- **ატვირთვა:** მსგავსი სურათების ძებნა ფოტოს Baidu-სა და Yandex-ზე ტვირთავს. გამშვები ამას ბლოკავს, თუ ბრძანებას `--allow-upload` არ აქვს. სკილი მას მხოლოდ შენი ცალსახა თანხმობით ამატებს.
+- **საქმეები** (`cases/`, `geo-cases/`) git-ში არ ხვდება. pre-commit ჰუკი ბლოკავს:
   - ფოტოებს;
   - ქეშებს;
   - 5 MB-ზე დიდ ფაილებს;
@@ -79,4 +107,4 @@ node scripts/register-local.mjs
 
 ## ლიცენზია
 
-MIT. `vendor/geo-sleuth/` — MIT, Copyright (c) 2026 Oldcircle. დეტალები: [NOTICE.md](NOTICE.md).
+MIT. `skills/geo/vendor/geo-sleuth/` — MIT, Copyright (c) 2026 Oldcircle. დეტალები: [NOTICE.md](NOTICE.md).

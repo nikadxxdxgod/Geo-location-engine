@@ -15,7 +15,7 @@ esac
 files=$(git diff --cached --name-only --diff-filter=ACMR)
 for f in $files; do
   case "$f" in
-    cases/*|*/cases/*|geo-cases/*|*/.geo-cache/*|.geo-cache/*|*board.json|upstream/*)
+    cases/*|*/cases/*|geo-cases/*|*/geo-cases/*|*/.geo-cache/*|.geo-cache/*|*board.json|upstream/*)
       say "blocked (case / cache / board): $f" ;;
   esac
   lower=$(printf '%s' "$f" | tr 'A-Z' 'a-z')

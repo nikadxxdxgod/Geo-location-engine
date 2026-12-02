@@ -22,7 +22,7 @@ SOFTWARE.
 
 ---
 
-vendor/geo-sleuth/ is a copy of geo-sleuth (https://github.com/Oldcircle/geo-sleuth),
-Copyright (c) 2026 Oldcircle, MIT License — see vendor/geo-sleuth/LICENSE.
-Tables in vendor/geo-sleuth/data/ derived from Wikipedia are CC BY-SA 4.0.
+skills/geo/vendor/geo-sleuth/ is a copy of geo-sleuth (https://github.com/Oldcircle/geo-sleuth),
+Copyright (c) 2026 Oldcircle, MIT License — see skills/geo/vendor/geo-sleuth/LICENSE.
+Tables in skills/geo/vendor/geo-sleuth/data/ derived from Wikipedia are CC BY-SA 4.0.
 See NOTICE.md for what this project changed and added.
