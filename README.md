@@ -1,21 +1,22 @@
 # Geo Engine
 
-**Find where a photo was taken.** An Agent Skill for AI agents (Claude Code, Codex, Gemini CLI, Cursor,
+**Find where a photo was taken, anywhere in the world.** An Agent Skill for AI agents (Claude Code, Codex, Gemini CLI, Cursor,
 GitHub Copilot and others), built on [geo-sleuth](https://github.com/Oldcircle/geo-sleuth) by Oldcircle,
 and modified.
 
 [ქართული](README.ka.md)
 
 > **Based on geo-sleuth.** The geolocation method and most of the code come from geo-sleuth (MIT).
-> This repository packages it as one self-contained skill and adds Georgian support, a Windows fix,
-> an upload-consent guard and extra search tools. Everything that was changed or added is listed in
+> This repository packages it as one self-contained skill and adds local OpenStreetMap for any country,
+> OCR for more scripts, a Georgia region pack, an upload-consent guard, a Windows fix and extra search tools. Everything that was changed or added is listed in
 > [NOTICE.md](NOTICE.md).
 
 Status: **v0.2, work in progress** (see [Roadmap](#roadmap)).
 
 ## What it does
 
-Give your agent a photo and ask *"where was this taken?"* (or in Georgian, *„სად არის გადაღებული?“*).
+Give your agent a photo and ask *"where was this taken?"* in your language (the skill's triggers are in
+English and Georgian, e.g. *„სად არის გადაღებული?“*; the agent answers in the language you write in).
 The agent follows the geo-sleuth method:
 
 - it reads the photo: text, signs and landmarks;
@@ -24,7 +25,24 @@ The agent follows the geo-sleuth method:
 
 The answer contains coordinates with an error radius, the camera heading, an evidence image and a confidence level for each tier (city, area, road, building).
 
-It works worldwide. Accuracy depends on three things:
+## Works worldwide
+
+Nothing in the method is tied to one country. What each part covers:
+
+| Part | Coverage |
+|---|---|
+| Reading the photo: EXIF, crops, OCR | everywhere; RapidOCR reads Latin and CJK, the Tesseract pass reads 100+ other languages (Arabic, Hebrew, Armenian, Georgian, Thai, Greek, Cyrillic…) |
+| OpenStreetMap geometry (Overpass) | everywhere |
+| Local OpenStreetMap (`osm_local`) | any country or sub-region that [Geofabrik](https://download.geofabrik.de/) offers |
+| Elevation skylines (AWS Terrain Tiles) | everywhere on land |
+| Satellite tiles (Esri World Imagery, Google) | everywhere |
+| Street View | wherever Google Street View exists; Baidu panoramas in China |
+| Cross-country clues (driving side, calling codes, plate shapes, scripts) | everywhere (geo-sleuth's `references/clues/global.md`) |
+| Region packs (lookups inside one country: phone codes, plates, admin tables, local clues) | geo-sleuth: CA, CN, IL, JP, KG, KR, KZ, LK, MM, MX, NZ, TJ, TM, TR, US, UZ; Geo Engine adds GE (Georgia). More can be added; see geo-sleuth's `regions/README.md` |
+
+A country without a region pack still gets everything except those country-specific lookups.
+
+Accuracy depends on three things:
 
 - whether the photo shows something unique (text, a landmark, a skyline, a railway or power line);
 - how complete OpenStreetMap is in the area;
@@ -78,29 +96,29 @@ Check the setup with `skills/geo/geo doctor` (add `--network` to check service r
 
 ### Local OpenStreetMap (optional, recommended)
 
-Overpass queries can take minutes and fail under load. Store a country locally once, and later queries take seconds:
+Overpass queries can take minutes and fail under load. Store a country (or a smaller Geofabrik region) locally once, and later queries take seconds:
 
 ```bash
-geo osm_local fetch GE      # ISO code or Geofabrik id; downloads <country>-latest.osm.pbf (MD5-checked)
-geo osm_local build GE      # SQLite database next to it
+geo osm_local fetch <ISO or Geofabrik id>   # e.g. PT, japan, us/california; downloads the .osm.pbf (MD5-checked)
+geo osm_local build <ISO or Geofabrik id>   # SQLite database next to it
 geo osm_local status
-geo osm_local geom '["railway"="rail"]' --bbox 41.62,44.68,41.82,45.05 --out rails.geojson
+geo osm_local geom '["railway"="rail"]' --bbox S,W,N,E --out rails.geojson
 ```
 
 `geo` here means the launcher `skills/geo/geo` (`geo.cmd` in cmd or PowerShell).
 
 - **Where the data goes:** `$GEO_DATA_DIR`, or `%LOCALAPPDATA%\geo-engine` (Windows) / `~/.cache/geo-engine` (elsewhere). It is never stored in the repository.
 - **Source:** extracts by [Geofabrik](https://download.geofabrik.de/), data © OpenStreetMap contributors (ODbL).
-- **Size:** the database is about 4–5× the `.pbf`. Georgia: a 103 MB download became a 467 MB database, built in 9 minutes on a 2-core laptop.
-- **Coverage check:** a query runs locally only when the whole bbox lies inside the country's Geofabrik boundary. Otherwise use Overpass, because an empty local answer could be mistaken for "nothing here".
+- **Size:** the database is about 4–5× the `.pbf`; check the file size on Geofabrik first. Measured: Georgia's 103 MB download became a 467 MB database, built in 9 minutes on a 2-core laptop. For large countries, fetch a state or province (e.g. `us/california`, `bayern`) instead of the whole country.
+- **Coverage check:** a query runs locally only when the whole bbox lies inside the region's Geofabrik boundary. Otherwise use Overpass, because an empty local answer could be mistaken for "nothing here".
 
 ### OCR for other scripts (optional)
 
-RapidOCR reads Latin and CJK text but not Georgian, Armenian, Hebrew, Arabic, Thai and others. For those scripts there is a Tesseract pass:
+RapidOCR reads Latin and CJK text but not Arabic, Hebrew, Armenian, Georgian, Thai, Devanagari and others. For those scripts there is a Tesseract pass (language codes: `ara`, `heb`, `hye`, `kat`, `tha`, `hin`, `ell`, `rus`…; `geo ocr_tess langs` lists them):
 
 ```bash
-geo ocr_tess setup --langs kat,eng     # installs Tesseract locally (micromamba + conda-forge, no admin), ~165 MB
-geo ocr_tess read photo.jpg --lang kat+eng --out ocr_tess.json --draw ocr_tess.png
+geo ocr_tess setup --langs ara,eng     # installs Tesseract locally (micromamba + conda-forge, no admin), about 135 MB plus the language models
+geo ocr_tess read photo.jpg --lang ara+eng --out ocr_tess.json --draw ocr_tess.png
 ```
 
 ## Use
@@ -139,13 +157,13 @@ Rules for changes are in [AGENTS.md](AGENTS.md).
 
 ## Roadmap
 
-- [x] One self-contained skill for any agent, plus a Claude Code plugin (Georgian and English triggers)
+- [x] One self-contained skill for any agent, plus a Claude Code plugin (English and Georgian triggers)
 - [x] Launchers, case folders, upload-consent guard (`skills/geo/tools/launch.py`)
 - [x] Windows fix for non-ASCII arguments (`tools/uvshim.py`)
 - [x] Rail-yard finder (`tools/track_density.py`)
-- [x] Local OpenStreetMap extracts per country (`tools/osm_local.py`)
-- [x] OCR for Georgian and other scripts (`tools/ocr_tess.py`)
-- [ ] Georgia region pack (`regions/ge`)
+- [x] Local OpenStreetMap extracts for any country or region (`tools/osm_local.py`)
+- [x] OCR for scripts RapidOCR can't read (`tools/ocr_tess.py`)
+- [x] First region pack added by Geo Engine: Georgia (`regions/ge`): admin table, area codes → municipality, sourced clues
 - [ ] Landmark-bearing filter as a script tied to the candidate board
 - [ ] Team mode: several agents on one case (second opinion, blind ensemble, split work)
 - [ ] Test set with known answers, run on several agents
@@ -156,7 +174,7 @@ Rules for changes are in [AGENTS.md](AGENTS.md).
 MIT, see [LICENSE](LICENSE).
 
 - `skills/geo/vendor/geo-sleuth/` is geo-sleuth, MIT, Copyright (c) 2026 Oldcircle.
-- Tables derived from Wikipedia are CC BY-SA 4.0.
+- Tables derived from Wikipedia are CC BY-SA 4.0; tables derived from OpenStreetMap are ODbL.
 - OpenStreetMap results: © OpenStreetMap contributors.
 
 Details are in [NOTICE.md](NOTICE.md).

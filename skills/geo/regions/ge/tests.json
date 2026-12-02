@@ -1,0 +1,15 @@
+[
+ {"kind": "area-code", "value": "032 2 12 34 56", "expect": [{"admin1": "თბილისი"}]},
+ {"kind": "area-code", "value": "+995 32 2 12 34 56", "expect": [{"admin1": "თბილისი"}]},
+ {"kind": "area-code", "value": "033 2 12 34 56", "expect": [{"admin1": "თბილისი"}]},
+ {"kind": "area-code", "value": "+995 422 27 12 34", "expect": [{"admin1": "აჭარის ავტონომიური რესპუბლიკა", "admin2": "ბათუმი"}]},
+ {"kind": "area-code", "value": "(0431) 24 56 78", "expect": [{"admin1": "იმერეთი", "admin2": "ქუთაისი"}]},
+ {"kind": "area-code", "value": "0370 21 23 45", "expect": [{"admin1": "შიდა ქართლი", "admin2": "გორის მუნიციპალიტეტი"}]},
+ {"kind": "area-code", "value": "00995 357 22 33 44", "expect": [{"admin1": "ქვემო ქართლი", "admin2": "მარნეულის მუნიციპალიტეტი"}]},
+ {"kind": "area-code", "value": "0442 26 12 34", "expect": [{"admin1": "აფხაზეთის ავტონომიური რესპუბლიკა - Аԥснытәи Автономтә Республика", "admin2": "Аҟəа"}]},
+ {"kind": "area-code", "value": "0344 21 23 45", "expect": [{"admin1": "Хуссар Ирыстон - Южная Осетия", "admin2": "Цхинвал"}]},
+ {"kind": "area-code", "value": "0599 12 34 56", "expect": []},
+ {"kind": "area-code", "value": "+995 595 12 34 56", "expect": []},
+ {"kind": "area-code", "value": "0381 12 34 56", "expect": []},
+ {"kind": "area-code", "value": "032", "expect": []}
+]

@@ -4,8 +4,8 @@
 # ///
 """Local OpenStreetMap: download a country extract once, then query it in seconds instead of Overpass.
 
-  fetch  <region>      download <region>-latest.osm.pbf from Geofabrik (region = ISO code like GE, or a
-                       Geofabrik id like georgia / europe/germany), MD5-checked
+  fetch  <region>      download <region>-latest.osm.pbf from Geofabrik (region = ISO code like PT, or a
+                       Geofabrik id like portugal / bayern / us/california), MD5-checked
   build  <region>      turn the .pbf into a SQLite database (R*Tree + tag-key index, Geofabrik boundary);
                        ~4-5x the .pbf size; the .pbf is removed afterwards (--keep-pbf keeps it)
   boundary <region>    store/refresh the Geofabrik boundary in an existing database (coverage check)
@@ -22,9 +22,9 @@ Data folder: $GEO_DATA_DIR, else %LOCALAPPDATA%\\geo-engine (Windows) or ~/.cach
 Data © OpenStreetMap contributors (ODbL); extracts by Geofabrik GmbH.
 
 Examples:
-  osm_local.py fetch GE && osm_local.py build GE
-  osm_local.py geom '["railway"~"^(rail|light_rail)$"]' --bbox 41.62,44.68,41.82,45.05 --out rails.geojson
-  osm_local.py find '["building"]["building:levels"~"^[2-9][0-9]$"]' --bbox 41.68,44.72,41.78,44.84 --out tall.json
+  osm_local.py fetch PT && osm_local.py build PT          (any ISO code or Geofabrik id: japan, us/california, bayern)
+  osm_local.py geom '["railway"~"^(rail|light_rail)$"]' --bbox 38.69,-9.23,38.80,-9.09 --out rails.geojson
+  osm_local.py find '["building"]["building:levels"~"^[2-9][0-9]$"]' --bbox 38.70,-9.20,38.78,-9.10 --out tall.json
   osm_local.py near --a '["amenity"="place_of_worship"]' --b '["waterway"="river"]' --within 150 --bbox ...
 """
 from __future__ import annotations
@@ -90,7 +90,7 @@ def http_get(url: str, dest: Path | None = None) -> bytes | None:
 
 
 def resolve_region(name: str) -> dict:
-    """ISO code (GE) or Geofabrik id (georgia, europe/germany) → index entry."""
+    """ISO code (GE, PT) or Geofabrik id (georgia, bayern, us/california) → index entry."""
     cache = data_dir() / "geofabrik-index.json"
     if not cache.exists() or time.time() - cache.stat().st_mtime > 7 * 86400:
         cache.write_bytes(http_get(INDEX_URL))
@@ -109,7 +109,7 @@ def resolve_region(name: str) -> dict:
     for p in feats:
         if p["id"].lower().endswith("/" + key):
             return p
-    sys.exit(f"unknown region \"{name}\": use an ISO code (GE) or a Geofabrik id (see {INDEX_URL})")
+    sys.exit(f"unknown region \"{name}\": use an ISO code (PT) or a Geofabrik id (see {INDEX_URL})")
 
 
 def region_polygon(region_id: str) -> list:
@@ -550,7 +550,7 @@ def cmd_status(a) -> None:
         if not db_path(p.name[:-len('.osm.pbf')]).exists():
             print(f"  {p.name}: downloaded, not built (osm_local.py build ...)")
     if not regs:
-        print("  none yet: osm_local.py fetch GE && osm_local.py build GE")
+        print("  none yet: osm_local.py fetch <ISO or Geofabrik id> && osm_local.py build <same>")
 
 
 def main() -> None:

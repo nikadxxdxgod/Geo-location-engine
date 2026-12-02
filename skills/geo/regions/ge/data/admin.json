@@ -1,0 +1,1009 @@
+{
+ "_meta": {
+  "source": [
+   "https://www.openstreetmap.org (boundary=administrative relations inside Georgia: admin_level 3 South Ossetia, admin_level 4 regions, autonomous republics and Tbilisi, admin_level 6 municipalities, self-governing cities and districts; read from the Geofabrik extract georgia-latest of 2026-12-02; name = OSM name tag)",
+   "https://en.wikipedia.org/wiki/ISO_3166-2:GE (codes and short names)",
+   "https://en.wikipedia.org/wiki/Administrative_divisions_of_Georgia_(country)"
+  ],
+  "fetched": "2026-12-02",
+  "license": "ODbL (OpenStreetMap) / CC BY-SA 4.0 (Wikipedia)",
+  "count": 90,
+  "note": "Follows OpenStreetMap's boundary=administrative tree, so that it matches what board.py children returns. Georgia has no effective control over Abkhazia and South Ossetia (Wikipedia: Administrative divisions of Georgia); OSM maps the administration in place there as boundary=administrative (Abkhazia's districts under the Autonomous Republic of Abkhazia, South Ossetia at admin_level 3 with its districts) and Georgia's de jure municipalities there as boundary=disputed relations, which are not in this table (clues.md, 'Using this pack'). Parents of level-6 items were assigned by area overlap. Aliases: OSM name:en, int_name, name:ka, name:ru and ISO 3166-2 short names."
+ },
+ "items": [
+  {
+   "name": "Хуссар Ирыстон - Южная Осетия",
+   "code": "",
+   "level": 3,
+   "parent": "",
+   "aliases": [
+    "South Ossetia",
+    "ცხინვალის რეგიონი",
+    "Южная Осетия",
+    "სამაჩაბლო",
+    "Хуссар Ирыстон",
+    "Tskhinvali Region"
+   ]
+  },
+  {
+   "name": "შიდა ქართლი",
+   "code": "GE-SK",
+   "level": 4,
+   "parent": "",
+   "aliases": [
+    "Shida Kartli",
+    "Шида-Картли",
+    "Inner Kartli",
+    "შიდა ქართლის მხარე"
+   ]
+  },
+  {
+   "name": "იმერეთი",
+   "code": "GE-IM",
+   "level": 4,
+   "parent": "",
+   "aliases": [
+    "Imereti",
+    "იმერეთის მხარე",
+    "Имеретия"
+   ]
+  },
+  {
+   "name": "რაჭა-ლეჩხუმი და ქვემო სვანეთი",
+   "code": "GE-RL",
+   "level": 4,
+   "parent": "",
+   "aliases": [
+    "Racha-Lechkhumi and Kvemo Svaneti",
+    "Рача-Лечхуми и Нижняя Сванетия",
+    "რაჭა-ლეჩხუმისა და ქვემო სვანეთის მხარე",
+    "Rach'a-Lechkhumi-Kvemo Svaneti"
+   ]
+  },
+  {
+   "name": "კახეთი",
+   "code": "GE-KA",
+   "level": 4,
+   "parent": "",
+   "aliases": [
+    "Kakheti",
+    "კახეთის მხარე",
+    "Кахетия",
+    "K'akheti"
+   ]
+  },
+  {
+   "name": "აფხაზეთის ავტონომიური რესპუბლიკა - Аԥснытәи Автономтә Республика",
+   "code": "GE-AB",
+   "level": 4,
+   "parent": "",
+   "aliases": [
+    "Autonomous Republic of Abkhazia",
+    "აფხაზეთის ავტონომიური რესპუბლიკა",
+    "Абхазская Автономная Республика",
+    "Abkhazia",
+    "Apkhazeti",
+    "აფხაზეთი",
+    "Абхазия - Аԥсны",
+    "Абхазия",
+    "Аԥсны"
+   ]
+  },
+  {
+   "name": "თბილისი",
+   "code": "GE-TB",
+   "level": 4,
+   "parent": "",
+   "aliases": [
+    "Tbilisi",
+    "Тбилиси"
+   ]
+  },
+  {
+   "name": "სამეგრელო-ზემო სვანეთი",
+   "code": "GE-SZ",
+   "level": 4,
+   "parent": "",
+   "aliases": [
+    "Samegrelo-Upper Svaneti",
+    "Samegrelo-Zemo Svaneti",
+    "Самегрело и Верхняя Сванетия",
+    "სამეგრელო-ზემო სვანეთის მხარე"
+   ]
+  },
+  {
+   "name": "სამცხე-ჯავახეთი",
+   "code": "GE-SJ",
+   "level": 4,
+   "parent": "",
+   "aliases": [
+    "Samtskhe-Javakheti",
+    "Самцхе-Джавахети",
+    "სამცხე-ჯავახეთის მხარე"
+   ]
+  },
+  {
+   "name": "ქვემო ქართლი",
+   "code": "GE-KK",
+   "level": 4,
+   "parent": "",
+   "aliases": [
+    "Lower Kartli",
+    "Kvemo Kartli",
+    "Нижняя Картли",
+    "ქვემო ქართლის მხარე"
+   ]
+  },
+  {
+   "name": "მცხეთა-მთიანეთი",
+   "code": "GE-MM",
+   "level": 4,
+   "parent": "",
+   "aliases": [
+    "Mtskheta-Mtianeti",
+    "Мцхета-Мтианети",
+    "მცხეთა-მთიანეთის მხარე"
+   ]
+  },
+  {
+   "name": "აჭარის ავტონომიური რესპუბლიკა",
+   "code": "GE-AJ",
+   "level": 4,
+   "parent": "",
+   "aliases": [
+    "Autonomous Republic of Adjara",
+    "Аджарская Автономная Республика",
+    "Adjara",
+    "Ach'ara",
+    "აჭარა"
+   ]
+  },
+  {
+   "name": "გურია",
+   "code": "GE-GU",
+   "level": 4,
+   "parent": "",
+   "aliases": [
+    "Guria",
+    "Гурия",
+    "გურიის მხარე"
+   ]
+  },
+  {
+   "name": "ახალციხის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "სამცხე-ჯავახეთი",
+   "aliases": [
+    "Akhaltsikhe Municipality",
+    "Akhaltsikhis Munitsipaliteti",
+    "Ахалцихский муниципалитет"
+   ]
+  },
+  {
+   "name": "ასპინძის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "სამცხე-ჯავახეთი",
+   "aliases": [
+    "Aspindza Municipality",
+    "Aspindzis Munitsipaliteti",
+    "Аспиндзский муниципалитет"
+   ]
+  },
+  {
+   "name": "ახალქალაქის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "სამცხე-ჯავახეთი",
+   "aliases": [
+    "Akhalkalaki Municipality",
+    "Akhalkalakis Munitsipaliteti",
+    "Ахалкалакский муниципалитет"
+   ]
+  },
+  {
+   "name": "წალკის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "ქვემო ქართლი",
+   "aliases": [
+    "Tsalka Municipality",
+    "Tsalkis Munitsipaliteti",
+    "Цалкский муниципалитет"
+   ]
+  },
+  {
+   "name": "ბორჯომის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "სამცხე-ჯავახეთი",
+   "aliases": [
+    "Borjomi Municipality",
+    "Borjomis Munitsipaliteti",
+    "Боржомский муниципалитет"
+   ]
+  },
+  {
+   "name": "საჩხერის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "იმერეთი",
+   "aliases": [
+    "Sachkhere Municipality",
+    "Sachkheris Munitsipaliteti",
+    "Сачхерский муниципалитет"
+   ]
+  },
+  {
+   "name": "Къуайса",
+   "code": "",
+   "level": 6,
+   "parent": "Хуссар Ирыстон - Южная Осетия",
+   "aliases": [
+    "Kvaisa",
+    "კვაისა",
+    "Квайса"
+   ]
+  },
+  {
+   "name": "ბაღდათის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "იმერეთი",
+   "aliases": [
+    "Baghdati Municipality",
+    "Baghdatis Munitsipaliteti",
+    "ბაღდადი;მაიაკოვსკი",
+    "Багдатский муниципалитет"
+   ]
+  },
+  {
+   "name": "ზესტაფონის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "იმერეთი",
+   "aliases": [
+    "Zestaponi Municipality",
+    "Zestaponis Munitsipaliteti",
+    "Зестафонский муниципалитет"
+   ]
+  },
+  {
+   "name": "ბოლნისის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "ქვემო ქართლი",
+   "aliases": [
+    "Bolnisi Municipality",
+    "Bolnisis Munitsipaliteti",
+    "Болнисский муниципалитет"
+   ]
+  },
+  {
+   "name": "ადიგენის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "სამცხე-ჯავახეთი",
+   "aliases": [
+    "Adigeni Municipality",
+    "Adigenis Munitsipaliteti",
+    "Адигенский муниципалитет"
+   ]
+  },
+  {
+   "name": "ჭიათურის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "იმერეთი",
+   "aliases": [
+    "Chiatura Municipality",
+    "Chiaturis Munitsipaliteti",
+    "Чиатурский муниципалитет"
+   ]
+  },
+  {
+   "name": "სენაკის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "სამეგრელო-ზემო სვანეთი",
+   "aliases": [
+    "Senaki Municipality",
+    "Senakis Munitsipaliteti",
+    "Сенакский муниципалитет"
+   ]
+  },
+  {
+   "name": "ვანის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "იმერეთი",
+   "aliases": [
+    "Vani Municipality",
+    "Vanis Munitsipaliteti",
+    "Ванский муниципалитет"
+   ]
+  },
+  {
+   "name": "ხონის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "იმერეთი",
+   "aliases": [
+    "Khoni Municipality",
+    "Khonis Munitsipaliteti",
+    "Хонийский муниуипалитет"
+   ]
+  },
+  {
+   "name": "Гагра араион",
+   "code": "",
+   "level": 6,
+   "parent": "აფხაზეთის ავტონომიური რესპუბლიკა - Аԥснытәи Автономтә Республика",
+   "aliases": [
+    "Gagra District",
+    "გაგრის რაიონი",
+    "Гагрский район"
+   ]
+  },
+  {
+   "name": "თეთრიწყაროს მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "ქვემო ქართლი",
+   "aliases": [
+    "Tetritskaro Municipality",
+    "Tetritsqaros Munitsipaliteti",
+    "Тетрицкаройский муниципалитет"
+   ]
+  },
+  {
+   "name": "თერჯოლის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "იმერეთი",
+   "aliases": [
+    "Terjola Municipality",
+    "Terjolis Munitsipaliteti",
+    "Терджолский Муниципалитет"
+   ]
+  },
+  {
+   "name": "საგარეჯოს მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "კახეთი",
+   "aliases": [
+    "Sagarejo Municipality",
+    "Sagarejos Munitsipaliteti",
+    "Сагареджойский муниципалитет"
+   ]
+  },
+  {
+   "name": "ყვარლის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "კახეთი",
+   "aliases": [
+    "Kvareli Municipality",
+    "Кварельский муниципалитет"
+   ]
+  },
+  {
+   "name": "Знауыры район",
+   "code": "",
+   "level": 6,
+   "parent": "Хуссар Ирыстон - Южная Осетия",
+   "aliases": [
+    "Znaur District",
+    "ყორნისის რაიონი",
+    "Знаурский район"
+   ]
+  },
+  {
+   "name": "დედოფლისწყაროს მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "კახეთი",
+   "aliases": [
+    "Dedoplistsqaro Municipality",
+    "Дедоплисцкаройский муниципалитет",
+    "Dedoplistsqaros Munitsipaliteti"
+   ]
+  },
+  {
+   "name": "ლაგოდეხის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "კახეთი",
+   "aliases": [
+    "Lagodekhi Municipality",
+    "Лагодехский муниципалитет"
+   ]
+  },
+  {
+   "name": "ხარაგაულის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "იმერეთი",
+   "aliases": [
+    "Kharagauli Municipality",
+    "Kharagaulis Munitsipaliteti",
+    "Харагаулский Муниципалитет"
+   ]
+  },
+  {
+   "name": "ხაშურის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "შიდა ქართლი",
+   "aliases": [
+    "Khashuri Municipality",
+    "Khashuris Raioni",
+    "Хашурский муниципалитет"
+   ]
+  },
+  {
+   "name": "სამტრედიის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "იმერეთი",
+   "aliases": [
+    "Samtredia Municipality",
+    "Samtrediis Munitsipaliteti",
+    "Самтредский муниципалитет"
+   ]
+  },
+  {
+   "name": "წყალტუბოს მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "იმერეთი",
+   "aliases": [
+    "Tskaltubo Municipality",
+    "Tskaltubos Munitsipaliteti",
+    "Цхалтубский муниципалитет"
+   ]
+  },
+  {
+   "name": "მარნეულის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "ქვემო ქართლი",
+   "aliases": [
+    "Marneuli Municipality",
+    "Марнеульский муниципалитет"
+   ]
+  },
+  {
+   "name": "რუსთავი",
+   "code": "",
+   "level": 6,
+   "parent": "ქვემო ქართლი",
+   "aliases": [
+    "Rustavi",
+    "Рустави"
+   ]
+  },
+  {
+   "name": "ფოთი",
+   "code": "",
+   "level": 6,
+   "parent": "სამეგრელო-ზემო სვანეთი",
+   "aliases": [
+    "Poti",
+    "Поти"
+   ]
+  },
+  {
+   "name": "ხობის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "სამეგრელო-ზემო სვანეთი",
+   "aliases": [
+    "Khobi Municipality",
+    "Khobis Munitsipaliteti",
+    "Хобский муниципалитет"
+   ]
+  },
+  {
+   "name": "კასპის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "შიდა ქართლი",
+   "aliases": [
+    "Kaspi Municipality",
+    "Kaspis Munitsipaliteti",
+    "Каспский муниципалитет"
+   ]
+  },
+  {
+   "name": "Аҟəа",
+   "code": "",
+   "level": 6,
+   "parent": "აფხაზეთის ავტონომიური რესპუბლიკა - Аԥснытәи Автономтә Республика",
+   "aliases": [
+    "Sukhum",
+    "Sokhumi",
+    "სოხუმი",
+    "Сухум",
+    "აყუ"
+   ]
+  },
+  {
+   "name": "Гал араион",
+   "code": "",
+   "level": 6,
+   "parent": "აფხაზეთის ავტონომიური რესპუბლიკა - Аԥснытәи Автономтә Республика",
+   "aliases": [
+    "Gal District",
+    "Галский район"
+   ]
+  },
+  {
+   "name": "სიღნაღის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "კახეთი",
+   "aliases": [
+    "Signagi Municipality",
+    "Signagis Munitsipaliteti",
+    "Сигнахский муниципалитет"
+   ]
+  },
+  {
+   "name": "გურჯაანის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "კახეთი",
+   "aliases": [
+    "Gurjaani Municipality",
+    "Гурджаанский муниципалитет"
+   ]
+  },
+  {
+   "name": "ტყიბულის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "იმერეთი",
+   "aliases": [
+    "Tqibuli Municipality",
+    "Tqibulis Munitsipaliteti",
+    "Ткибульский муниципалитет"
+   ]
+  },
+  {
+   "name": "ქუთაისი",
+   "code": "",
+   "level": 6,
+   "parent": "იმერეთი",
+   "aliases": [
+    "Kutaisi",
+    "Кутаиси"
+   ]
+  },
+  {
+   "name": "დმანისის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "ქვემო ქართლი",
+   "aliases": [
+    "Dmanisi Municipality",
+    "Dmanisis Munitsipaliteti",
+    "Дманисский муниципалитет"
+   ]
+  },
+  {
+   "name": "მარტვილის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "სამეგრელო-ზემო სვანეთი",
+   "aliases": [
+    "Martvili Municipality",
+    "Martvili",
+    "Мартвильский муниципалитет"
+   ]
+  },
+  {
+   "name": "ჩხოროწყუს მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "სამეგრელო-ზემო სვანეთი",
+   "aliases": [
+    "Chkhorotsqu Municipality",
+    "Chkhorotsqus Munitsipaliteti",
+    "Чхороцкуский муниципалитет"
+   ]
+  },
+  {
+   "name": "აბაშის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "სამეგრელო-ზემო სვანეთი",
+   "aliases": [
+    "Abasha Municipality",
+    "Abashis Munitsipaliteti",
+    "Абашский муниципалитет"
+   ]
+  },
+  {
+   "name": "გორის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "შიდა ქართლი",
+   "aliases": [
+    "Gori Municipality",
+    "Горийский муниципалитет"
+   ]
+  },
+  {
+   "name": "ქარელის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "შიდა ქართლი",
+   "aliases": [
+    "Kareli Municipality",
+    "Karelis Munitsipaliteti",
+    "Карельский муниципалитет"
+   ]
+  },
+  {
+   "name": "Цхинвал",
+   "code": "",
+   "level": 6,
+   "parent": "Хуссар Ирыстон - Южная Осетия",
+   "aliases": [
+    "Tskhinvali",
+    "ცხინვალი",
+    "Chreba;Tskhinvali"
+   ]
+  },
+  {
+   "name": "Цхинвалы район",
+   "code": "",
+   "level": 6,
+   "parent": "Хуссар Ирыстон - Южная Осетия",
+   "aliases": [
+    "Tskhinvali District",
+    "ცხინვალის რაიონი",
+    "Цхинвальский район"
+   ]
+  },
+  {
+   "name": "Гәдоуҭа араион",
+   "code": "",
+   "level": 6,
+   "parent": "აფხაზეთის ავტონომიური რესპუბლიკა - Аԥснытәи Автономтә Республика",
+   "aliases": [
+    "Gudauta District",
+    "გუდაუთის მუნიციპალიტეტი",
+    "Гудаутский район"
+   ]
+  },
+  {
+   "name": "ონის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "რაჭა-ლეჩხუმი და ქვემო სვანეთი",
+   "aliases": [
+    "Oni Municipality",
+    "Onis Munitsipaliteti",
+    "Онский муниципалитет"
+   ]
+  },
+  {
+   "name": "ამბროლაურის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "რაჭა-ლეჩხუმი და ქვემო სვანეთი",
+   "aliases": [
+    "Ambrolauri Municipality",
+    "Ambrolauris Munitsipaliteti",
+    "Амбролаурский муниципалитет"
+   ]
+  },
+  {
+   "name": "ლენტეხის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "რაჭა-ლეჩხუმი და ქვემო სვანეთი",
+   "aliases": [
+    "Lentekhi Municipality",
+    "Lentekhis Munitsipaliteti",
+    "Лентехский муниципалитет"
+   ]
+  },
+  {
+   "name": "ცაგერის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "რაჭა-ლეჩხუმი და ქვემო სვანეთი",
+   "aliases": [
+    "Tsageri Municipality",
+    "Tsageris Munitsipaliteti",
+    "Цагерский муниципалитет"
+   ]
+  },
+  {
+   "name": "თელავის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "კახეთი",
+   "aliases": [
+    "Telavi Municipality",
+    "Телавский муниципалитет"
+   ]
+  },
+  {
+   "name": "თიანეთის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "მცხეთა-მთიანეთი",
+   "aliases": [
+    "Tianeti Municipality",
+    "Tianetis Munitsipaliteti",
+    "Тианетский муниципалитет"
+   ]
+  },
+  {
+   "name": "ახმეტის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "კახეთი",
+   "aliases": [
+    "Akhmeta Municipality",
+    "Akhmetis Munitsipaliteti",
+    "Ахметский муниципалитет"
+   ]
+  },
+  {
+   "name": "ხულოს მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "აჭარის ავტონომიური რესპუბლიკა",
+   "aliases": [
+    "Khulo Municipality",
+    "Khulos Munitsipaliteti",
+    "Хулойский муниципалитет"
+   ]
+  },
+  {
+   "name": "ჩოხატაურის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "გურია",
+   "aliases": [
+    "Chokhatauri Municipality",
+    "Chokhatauris Munitsipaliteti",
+    "Чохатаурский муниципалитет"
+   ]
+  },
+  {
+   "name": "Аҟәа араион",
+   "code": "",
+   "level": 6,
+   "parent": "აფხაზეთის ავტონომიური რესპუბლიკა - Аԥснытәи Автономтә Республика",
+   "aliases": [
+    "Sukhum District",
+    "სოხუმის მუნიციპალიტეტი",
+    "Сухумский район"
+   ]
+  },
+  {
+   "name": "Гәылрыԥшь араион",
+   "code": "",
+   "level": 6,
+   "parent": "აფხაზეთის ავტონომიური რესპუბლიკა - Аԥснытәи Автономтә Республика",
+   "aliases": [
+    "Gulrypsh District",
+    "გულრიფშის მუნიციპალიტეტი",
+    "Гульрыпшский район"
+   ]
+  },
+  {
+   "name": "Очамчыра араион",
+   "code": "",
+   "level": 6,
+   "parent": "აფხაზეთის ავტონომიური რესპუბლიკა - Аԥснытәи Автономтә Республика",
+   "aliases": [
+    "Ochamchira District",
+    "Очамчырский район"
+   ]
+  },
+  {
+   "name": "მესტიის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "სამეგრელო-ზემო სვანეთი",
+   "aliases": [
+    "Mestia Municipality",
+    "Mestiis Munitsipaliteti",
+    "Местийский муниципалитет",
+    "Upper Svaneti",
+    "ზემო სვანეთი"
+   ]
+  },
+  {
+   "name": "წალენჯიხის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "სამეგრელო-ზემო სვანეთი",
+   "aliases": [
+    "Tsalenjikha Municipality",
+    "Tsalenjikhis Munitsipaliteti",
+    "Цаленджихский муниципалитет"
+   ]
+  },
+  {
+   "name": "Тҟәарчал араион",
+   "code": "",
+   "level": 6,
+   "parent": "აფხაზეთის ავტონომიური რესპუბლიკა - Аԥснытәи Автономтә Республика",
+   "aliases": [
+    "Tkuarchal District",
+    "Ткуарчалский район"
+   ]
+  },
+  {
+   "name": "Дзауы район",
+   "code": "",
+   "level": 6,
+   "parent": "Хуссар Ирыстон - Южная Осетия",
+   "aliases": [
+    "Dzau District",
+    "Дзауский район"
+   ]
+  },
+  {
+   "name": "მცხეთის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "მცხეთა-მთიანეთი",
+   "aliases": [
+    "Mtskheta Municipality",
+    "Mtskhetis Munitsipaliteti",
+    "Мцхетский муниципалитет"
+   ]
+  },
+  {
+   "name": "ზუგდიდის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "სამეგრელო-ზემო სვანეთი",
+   "aliases": [
+    "Zugdidi Municipality",
+    "Zugdidis Munitsipaliteti",
+    "Зугдидский муниципалитет"
+   ]
+  },
+  {
+   "name": "ნინოწმინდის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "სამცხე-ჯავახეთი",
+   "aliases": [
+    "Ninotsminda Municipality",
+    "Ninotsmindis Munitsipaliteti",
+    "Ниноцминдский муниципалитет"
+   ]
+  },
+  {
+   "name": "გარდაბნის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "ქვემო ქართლი",
+   "aliases": [
+    "Gardabani Municipality",
+    "Гардабанский муниципалитет"
+   ]
+  },
+  {
+   "name": "დუშეთის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "მცხეთა-მთიანეთი",
+   "aliases": [
+    "Dusheti Municipality",
+    "Dushetis Munitsipaliteti",
+    "Душетский муниципалитет"
+   ]
+  },
+  {
+   "name": "Ленингоры район",
+   "code": "",
+   "level": 6,
+   "parent": "Хуссар Ирыстон - Южная Осетия",
+   "aliases": [
+    "Leningor District",
+    "Ленингорский район"
+   ]
+  },
+  {
+   "name": "ყაზბეგის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "მცხეთა-მთიანეთი",
+   "aliases": [
+    "Kazbegi Municipality",
+    "Kazbegis Munitsipaliteti",
+    "Казбегский муниципалитет"
+   ]
+  },
+  {
+   "name": "შუახევის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "აჭარის ავტონომიური რესპუბლიკა",
+   "aliases": [
+    "Shuakhevi Municipality",
+    "Shuakhevis Munitsipaliteti",
+    "Шуахевский муниципалитет"
+   ]
+  },
+  {
+   "name": "ბათუმი",
+   "code": "",
+   "level": 6,
+   "parent": "აჭარის ავტონომიური რესპუბლიკა",
+   "aliases": [
+    "Batumi",
+    "Батуми"
+   ]
+  },
+  {
+   "name": "ქედის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "აჭარის ავტონომიური რესპუბლიკა",
+   "aliases": [
+    "Keda Municipality",
+    "Kedis Munitsipaliteti",
+    "Кедский муниципалитет"
+   ]
+  },
+  {
+   "name": "ხელვაჩაურის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "აჭარის ავტონომიური რესპუბლიკა",
+   "aliases": [
+    "Khelvachauri Municipality",
+    "Khelvachauris Munitsipaliteti",
+    "Хелвачаурский муниципалитет"
+   ]
+  },
+  {
+   "name": "ლანჩხუთის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "გურია",
+   "aliases": [
+    "Lanchkhuti Municipality",
+    "Lanchkhutis Munitsipaliteti",
+    "Ланчхутский муниципалитет"
+   ]
+  },
+  {
+   "name": "ოზურგეთის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "გურია",
+   "aliases": [
+    "Ozurgeti Municipality",
+    "Ozurgetis Munitsipaliteti",
+    "Озургетский муниципалитет"
+   ]
+  },
+  {
+   "name": "ქობულეთის მუნიციპალიტეტი",
+   "code": "",
+   "level": 6,
+   "parent": "აჭარის ავტონომიური რესპუბლიკა",
+   "aliases": [
+    "Kobuleti Municipality",
+    "Kobuletis Munitsipaliteti",
+    "Кобулетский муниципалитет"
+   ]
+  }
+ ]
+}

@@ -9,13 +9,15 @@ Tesseract in the requested languages. A second pass reads the whole image (spars
 detector missed. Text read only after upscaling is marked by its pass, like ocr.py; treat low confidence
 as a hypothesis and check the crop yourself.
 
-  setup [--langs kat,eng] [--fast]   install Tesseract locally if missing (micromamba + conda-forge, no admin)
+  setup --langs ara,eng [--fast]     install Tesseract locally if missing (micromamba + conda-forge, no admin)
                                      and download the language models (tessdata_best; --fast = smaller)
-  read  <image> [--lang kat+eng] [--out ocr_tess.json] [--draw ocr_tess.png] [--min-conf 40]
+  read  <image> [--lang ara+eng] [--out ocr_tess.json] [--draw ocr_tess.png] [--min-conf 40]
+                                     default --lang: every installed model (slower than naming the script)
   langs                              installed language models
 
 Tesseract is looked up in: $TESSERACT_CMD, PATH, the local install from `setup`, standard install folders.
-Language codes: kat (Georgian), hye (Armenian), heb, ara, fas, tha, ell, rus, ukr, eng … (Tesseract names).
+Language codes (Tesseract names): ara (Arabic), fas (Persian), heb (Hebrew), hye (Armenian), kat (Georgian),
+hin (Hindi), tha (Thai), ell (Greek), rus, ukr, bul, srp, eng …
 Data folder: $GEO_DATA_DIR, else %LOCALAPPDATA%\\geo-engine (Windows) or ~/.cache/geo-engine.
 """
 from __future__ import annotations
@@ -199,7 +201,12 @@ def cmd_read(a) -> None:
         pass
     tess = find_tesseract()
     if not tess:
-        sys.exit("tesseract not found: run `ocr_tess.py setup --langs kat,eng` (or set TESSERACT_CMD)")
+        sys.exit("tesseract not found: run `ocr_tess.py setup --langs <code>,eng` (or set TESSERACT_CMD)")
+    if not a.lang:
+        have = sorted(p.stem for p in tessdata_dir().glob("*.traineddata") if p.stem != "osd")
+        if not have:
+            sys.exit("no language models installed: run `ocr_tess.py setup --langs <code>,eng` (e.g. ara, heb, hye, kat, tha)")
+        a.lang = "+".join([l for l in have if l != "eng"] + (["eng"] if "eng" in have else []))
     missing = [l for l in a.lang.split("+") if not (tessdata_dir() / f"{l}.traineddata").exists()]
     if missing:
         sys.exit(f"language model(s) missing: {', '.join(missing)} -> ocr_tess.py setup --langs {','.join(missing)}")
@@ -265,8 +272,10 @@ def cmd_langs(a) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("setup"); s.add_argument("--langs", default="kat,eng"); s.add_argument("--fast", action="store_true")
-    s = sub.add_parser("read"); s.add_argument("image"); s.add_argument("--lang", default="kat+eng")
+    s = sub.add_parser("setup"); s.add_argument("--langs", required=True, help="Tesseract codes, comma-separated (e.g. ara,eng)")
+    s.add_argument("--fast", action="store_true")
+    s = sub.add_parser("read"); s.add_argument("image")
+    s.add_argument("--lang", help="Tesseract codes joined with + (default: every installed model)")
     s.add_argument("--out", default="ocr_tess.json"); s.add_argument("--draw"); s.add_argument("--min-conf", type=float, default=40)
     sub.add_parser("langs")
     a = ap.parse_args()

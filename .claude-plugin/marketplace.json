@@ -4,7 +4,7 @@
     "name": "nikadxxdxgod",
     "url": "https://github.com/nikadxxdxgod"
   },
-  "description": "Photo geolocation for Claude Code, built on Oldcircle/geo-sleuth.",
+  "description": "Worldwide photo geolocation, built on Oldcircle/geo-sleuth.",
   "plugins": [
     {
       "name": "geo-engine",

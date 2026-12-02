@@ -33,6 +33,7 @@ Paths are relative to `skills/geo/` unless they start with `/`.
 | Rail-yard finder from OSM track lines (`landuse=railway` is incomplete in places) | `tools/track_density.py` | candidate areas for photos over rail yards |
 | Multi-tower bearing matcher | `tools/tower_match.py` | camera search from several landmark x-positions (use with other constraints) |
 | Polygon areas / centroids helper | `tools/geojson_areas.py` | — |
+| Georgia region pack: admin table from OSM (regions, autonomous republics, municipalities; de facto and de jure trees explained), landline area code → municipality lookup, 12 sourced clue entries (phone codes, plates, scripts, Svan towers, metro, climate) | `regions/ge/`, `/scripts/build_ge_pack.py` | geo-sleuth had no Georgia pack; loaded through `GEO_SLEUTH_REGIONS` by the launcher |
 | Landmark-first geometry filter written into the method | `SKILL.md` §3.5 | the step that solved the first real test |
 | Local registration helper | `/scripts/register-local.mjs` | develop the plugin from a local folder |
 
@@ -46,3 +47,5 @@ Paths are relative to `skills/geo/` unless they start with `/`.
   micromamba (BSD-3-Clause) from mamba-org. All are downloaded by `ocr_tess setup`, none is shipped here.
 - Tables in `skills/geo/vendor/geo-sleuth/data/` derived from Wikipedia are CC BY-SA 4.0
   (see `data/README.md` there).
+- `skills/geo/regions/ge/data/`: derived from OpenStreetMap (ODbL) and Wikipedia (CC BY-SA 4.0); sources and
+  dates are in each table's `_meta`.

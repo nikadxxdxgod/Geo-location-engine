@@ -1,0 +1,58 @@
+{
+ "code": "GE",
+ "name": "Georgia",
+ "names": [
+  "Georgia",
+  "საქართველო",
+  "Грузия",
+  "Gürcistan",
+  "Gürcüstan",
+  "Վրաստան",
+  "GE"
+ ],
+ "status": "community",
+ "maintainers": [
+  "@nikadxxdxgod"
+ ],
+ "docs": [
+  "clues.md"
+ ],
+ "admin_levels": {
+  "3": "admin1",
+  "4": "admin1",
+  "6": "admin2"
+ },
+ "level_names": {
+  "admin1": "region (mkhare), autonomous republic or the capital; South Ossetia at OSM admin_level 3",
+  "admin2": "municipality or self-governing city; districts in Abkhazia and South Ossetia"
+ },
+ "name_suffixes": [
+  " მუნიციპალიტეტი",
+  " Municipality",
+  " District",
+  " район",
+  " араион"
+ ],
+ "also_children": [
+  "Хуссар Ирыстон - Южная Осетия"
+ ],
+ "admin_table": "data/admin.json",
+ "lookups": {
+  "area-code": {
+   "file": "data/area_codes.json"
+  }
+ },
+ "osm_name_keys": [
+  "name:ka"
+ ],
+ "services": {
+  "poi": {
+   "sources": "osm",
+   "country": "ge",
+   "keyword_scripts": [
+    "GEORGIAN"
+   ]
+  },
+  "street_view": "gsv.py"
+ }
+}

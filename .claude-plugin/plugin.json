@@ -1,7 +1,7 @@
 {
   "name": "geo-engine",
   "version": "0.2.0",
-  "description": "Find where a photo was taken (photo geolocation). Built on Oldcircle/geo-sleuth (MIT), with Georgian support, local OpenStreetMap, OCR for more scripts, an upload-consent guard and a Windows fix for non-ASCII arguments. The same skill works in other agents (Codex, Gemini CLI, Cursor, Copilot).",
+  "description": "Find where a photo was taken, anywhere in the world (photo geolocation). Built on Oldcircle/geo-sleuth (MIT), with local OpenStreetMap for any country, OCR for more scripts, a Georgia region pack, an upload-consent guard and a Windows fix for non-ASCII arguments. The same skill works in other agents (Codex, Gemini CLI, Cursor, Copilot).",
   "author": {
     "name": "nikadxxdxgod",
     "url": "https://github.com/nikadxxdxgod"
