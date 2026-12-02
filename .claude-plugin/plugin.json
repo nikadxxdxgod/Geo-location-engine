@@ -1,0 +1,13 @@
+{
+  "name": "geo-engine",
+  "version": "0.1.0",
+  "description": "Find where a photo was taken (photo geolocation). Built on Oldcircle/geo-sleuth (MIT) with Georgian support, a Windows fix for non-ASCII arguments and extra search tools.",
+  "author": {
+    "name": "nikadxxdxgod",
+    "url": "https://github.com/nikadxxdxgod"
+  },
+  "homepage": "https://github.com/nikadxxdxgod/Geo-location-engine",
+  "repository": "https://github.com/nikadxxdxgod/Geo-location-engine",
+  "license": "MIT",
+  "keywords": ["geolocation", "photo-geolocation", "osint", "openstreetmap", "street-view", "georgia", "geo-sleuth"]
+}

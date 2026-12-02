@@ -1,0 +1,17 @@
+{
+  "name": "geo-engine",
+  "owner": {
+    "name": "nikadxxdxgod",
+    "url": "https://github.com/nikadxxdxgod"
+  },
+  "description": "Photo geolocation for Claude Code, built on Oldcircle/geo-sleuth.",
+  "plugins": [
+    {
+      "name": "geo-engine",
+      "source": "./",
+      "description": "Find where a photo was taken: OpenStreetMap geometry, elevation skylines, satellite imagery and street view; coordinates with an error radius and an evidence image. Georgian and English.",
+      "category": "research",
+      "homepage": "https://github.com/nikadxxdxgod/Geo-location-engine"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+# Never publish photos, cases or caches: a case can reveal where someone lives.
+cases/
+geo-cases/
+.geo-cache/
+board.json
+
+# Local working copies and backups
+upstream/
+*.bak-*
+
+# Python
+__pycache__/
+*.pyc
+.venv/

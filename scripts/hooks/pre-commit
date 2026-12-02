@@ -1,0 +1,39 @@
+#!/bin/sh
+# Geo Engine pre-commit guard: keep personal data out of a public repository.
+# Installed with:  git config core.hooksPath scripts/hooks
+fail=0
+say() { echo "pre-commit: $*" >&2; fail=1; }
+
+# 1) the author must be a GitHub noreply address (no personal e-mail in public history)
+email=$(git config user.email)
+case "$email" in
+  *@users.noreply.github.com) ;;
+  *) say "user.email is not a GitHub noreply address: set it with git config user.email <id+name>@users.noreply.github.com" ;;
+esac
+
+# 2) staged files: no cases, caches, boards; no photos outside docs/; nothing over 5 MB
+files=$(git diff --cached --name-only --diff-filter=ACMR)
+for f in $files; do
+  case "$f" in
+    cases/*|*/cases/*|geo-cases/*|*/.geo-cache/*|.geo-cache/*|*board.json|upstream/*)
+      say "blocked (case / cache / board): $f" ;;
+  esac
+  lower=$(printf '%s' "$f" | tr 'A-Z' 'a-z')
+  case "$lower" in
+    docs/*) ;;
+    *.jpg|*.jpeg|*.png|*.heic|*.heif|*.webp|*.gif|*.tif|*.tiff|*.bmp|*.mp4|*.mov|*.dng|*.raw)
+      say "blocked (photo/video outside docs/): $f" ;;
+  esac
+  if [ -f "$f" ]; then
+    size=$(wc -c < "$f")
+    [ "$size" -gt 5242880 ] && say "blocked (larger than 5 MB): $f"
+  fi
+done
+
+# 3) staged text must not contain personal e-mail addresses
+if git diff --cached -U0 | grep -E '^\+' | grep -Eiq '[A-Za-z0-9._%+-]+@(gmail|yahoo|outlook|hotmail|icloud|mail)\.[a-z]+'; then
+  say "a personal e-mail address is in the staged changes"
+fi
+
+[ "$fail" -eq 0 ] || { echo "pre-commit: commit refused (see above)" >&2; exit 1; }
+exit 0
