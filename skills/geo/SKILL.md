@@ -72,11 +72,25 @@ of a Geo Engine checkout, or else in `./geo-cases/` (with a `.gitignore` so git 
    other constraints.
 6. **Report in the user's language**, with the evidence image, coordinates ± radius, heading, the tier table
    and what is not settled. Keep `board check` green before reporting.
-7. **Street-view ranking at scale:** `match rank` compares at most `--max-candidates` views (default 400) and drops the
+7. **List every kind of place, not one OSM tag.** A park-like scene (gravel paths, whitewashed trunks, benches,
+   a stone wall) is as often monastery or church grounds, a forest recreation area, a cemetery or a resort as a
+   mapped park. Generate candidates from all of them at once, e.g.
+   `"SKILL_DIR/geo" osm_local find '[~"^(leisure|amenity|tourism|historic|landuse)$"~"^(park|garden|recreation_ground|place_of_worship|monastery|picnic_site|camp_site|attraction|viewpoint|cemetery|forest)$"]' --region <ISO>`
+   (`osm_local` and Overpass both take this key-regex form). `gsv targets` reports the targets without any
+   panorama: those places cannot be confirmed by Street View, so compare them with pictures of the place instead:
+   `"SKILL_DIR/geo" img_search --query "<place name>" --query "<name in the local language>"` (sends only words,
+   never the photo; geo-sleuth's `revimg --query` searches Chinese engines).
+8. **A whole facade in the frame means a wide space in front of it** (a 20 m facade with a phone's main camera
+   needs ~25–30 m). Before sweeping streets, keep only facades that face open space:
+   `"SKILL_DIR/geo" facade_targets buildings.geojson --roads streets.geojson --depth 22 [--levels 4:8] --out facades.json`
+   (buildings: `osm_local geom '["building"]'` or `osm geom`; streets: `'["highway"~"^(primary|secondary|tertiary|residential|unclassified|pedestrian|living_street)$"]'`), then
+   `gsv targets --points facades.json --per 1` and `match rank --query-box <facade box> …`. Aimed views of a few
+   hundred facades beat thousands of views in four fixed directions.
+9. **Street-view ranking at scale:** `match rank` compares at most `--max-candidates` views (default 400) and drops the
    rest; pass a value ≥ the number of views × `--spread-headings`. Global scoring runs on the CPU at roughly
    4–5 views per second, so sweep the most likely streets first.
-8. **Context:** images are expensive. One photo per session; look at crops and contact sheets, not every tile.
-9. **Privacy:** never write a case's place, coordinates or photos into files that are shared or committed
+10. **Context:** images are expensive. One photo per session; look at crops and contact sheets, not every tile.
+11. **Privacy:** never write a case's place, coordinates or photos into files that are shared or committed
    (READMEs, examples, issues): a solved case can show where someone lives. Use it only on photos the user
    may analyze, never to find a person who has not agreed to be found.
 
@@ -89,6 +103,8 @@ of a Geo Engine checkout, or else in `./geo-cases/` (with a `.gitignore` so git 
 | `osm_local geom FILTER --bbox s,w,n,e --out f.geojson` · `find` · `near --a F --b F --within M` | Overpass-free queries on a local country |
 | `ocr_tess setup --langs <code>,eng` · `ocr_tess read IMG --lang <code>+eng --out f.json --draw f.png` · `ocr_tess langs` | Tesseract OCR for scripts RapidOCR can't read; installs Tesseract locally without admin |
 | `regions list` · `regions show <cc>` · `clues lookup <kind> "<value>" --country <cc>` | country packs: geo-sleuth's 16 plus Geo Engine's in `regions/` (GE Georgia); lookups such as area code → municipality, admin tables, clue index |
+| `img_search --query WORDS [--query …] [--mkt ka-GE] [--out-dir q]` | pictures of a place by keyword (Bing, international); numbered contact sheet; no photo upload |
+| `facade_targets buildings.geojson [--roads streets.geojson] [--depth 22] [--levels 4:8] --out facades.json` | building facades that face ≥ depth m of open space: aimed targets for `gsv targets` |
 | `track_density rails.geojson [--min 6] [--cell 60] [--out yards.json]` | clusters where many tracks run side by side (rail yards) from `osm geom` lines |
 | `landmark_filter --photo IMG --landmark NAME:lat,lon:x=PX [...] [--across F.geojson:15] (--board board.json [--apply] \| --areas F \| --bbox s,w,n,e)` | which candidate areas can put identified landmarks at their observed angles; records evidence on the board |
 | `tower_match rails.geojson tall.geojson --x 303,376,437 [--width 1536]` | camera points along yards that explain several towers' x-positions (weak alone) |

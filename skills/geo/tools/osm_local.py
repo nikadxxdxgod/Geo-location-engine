@@ -14,7 +14,7 @@
   find   FILTER        {name or id: [lat, lon]} (centroids), same as `osm.py find`
   near   --a F --b F --within M [--c F --within-c M]   A features with a B (and C) within M metres
 
-FILTER uses Overpass tag-filter syntax: ["k"] [!"k"] ["k"="v"] ["k"!="v"] ["k"~"re"] ["k"!~"re"] ["k"~"re",i]
+FILTER uses Overpass tag-filter syntax: ["k"] [!"k"] ["k"="v"] ["k"!="v"] ["k"~"re"] ["k"!~"re"] ["k"~"re",i] [~"key-re"~"value-re"]
 Area: --bbox s,w,n,e (or --region <id> for the whole region). The region is picked automatically when one
 local region contains the bbox; otherwise use osm.py (Overpass).
 
@@ -321,10 +321,25 @@ FILTER_RE = re.compile(
     r'(?:(?P<op>!=|=|!~|~)\s*(?P<v>"(?:[^"\\]|\\.)*"|[^\],]+?)\s*(?P<ci>,\s*i)?)?\s*\]')
 
 
+KEYRE_RE = re.compile(r'\[\s*~\s*(?P<k>"(?:[^"\\]|\\.)*")\s*~\s*(?P<v>"(?:[^"\\]|\\.)*")\s*(?P<ci>,\s*i)?\s*\]')
+LITERAL_KEYS = re.compile(r"^\^?\(?([\w:]+(?:\|[\w:]+)*)\)?\$?$")
+
+
 def parse_filter(s: str) -> list[tuple]:
     conds, pos = [], 0
     s = s.strip()
     while pos < len(s):
+        km = KEYRE_RE.match(s, pos)
+        if km:   # Overpass key-regex: any key matching k whose value matches v
+            kpat, vpat = json.loads(km["k"]), json.loads(km["v"])
+            flags = re.I if km["ci"] else 0
+            lit = LITERAL_KEYS.match(kpat)
+            keys = lit.group(1).split("|") if lit else None   # ^(amenity|tourism)$ -> indexable keys
+            conds.append(("kre", (re.compile(kpat), keys), re.compile(vpat, flags)))
+            pos = km.end()
+            while pos < len(s) and s[pos].isspace():
+                pos += 1
+            continue
         m = FILTER_RE.match(s, pos)
         if not m:
             sys.exit(f"can't parse filter at: {s[pos:]!r} (use Overpass syntax, e.g. [\"k\"=\"v\"])")
@@ -346,13 +361,14 @@ def parse_filter(s: str) -> list[tuple]:
 
 def match(tags: dict, conds) -> bool:
     for op, k, v in conds:
-        val = tags.get(k)
+        val = tags.get(k) if op != "kre" else None
         if op == "has" and val is None: return False
         if op == "absent" and val is not None: return False
         if op == "eq" and val != v: return False
         if op == "ne" and val == v: return False
         if op == "re" and (val is None or not v.search(val)): return False
         if op == "nre" and val is not None and v.search(val): return False
+        if op == "kre" and not any(k[0].search(tk) and v.search(tv) for tk, tv in tags.items()): return False
     return True
 
 
@@ -414,35 +430,40 @@ def unpack(kind: int, blob: bytes):
 
 def query(db, conds, bbox, otype: str = "nwr"):
     """Yield (osm, kind, tags, geom_blob) matching the filter, inside bbox (s,w,n,e) if given."""
-    index_key = next((k for op, k, v in conds if op in ("has", "eq", "re") and not NOINDEX.match(k)), None)
-    params = []
+    keys = next(([k] for op, k, v in conds if op in ("has", "eq", "re") and not NOINDEX.match(k)), None)
+    if keys is None:   # a key-regex with literal keys (^(amenity|tourism)$) can still use the key index
+        keys = next((k[1] for op, k, v in conds if op == "kre" and k[1] and not any(NOINDEX.match(x) for x in k[1])), None)
+    kin = f"k.key IN ({','.join('?' * len(keys))})" if keys else ""
+    params: list = []
     small = bbox is not None and (bbox[2] - bbox[0]) * (bbox[3] - bbox[1]) < 0.01   # ≈ 10 × 10 km
-    if index_key and small:
+    box = "r.maxlon >= ? AND r.minlon <= ? AND r.maxlat >= ? AND r.minlat <= ?"
+    if keys and small:
         # small area: the R*Tree first, then the key (key first would walk every 'highway' in the country per call)
-        sql = ("SELECT f.osm, f.kind, f.tags, f.geom FROM feat_rt r CROSS JOIN keyidx k ON k.fid = r.fid AND k.key = ? "
-               "JOIN feat f ON f.fid = r.fid WHERE r.maxlon >= ? AND r.minlon <= ? AND r.maxlat >= ? AND r.minlat <= ?")
-        params = [index_key, bbox[1], bbox[3], bbox[0], bbox[2]]
-    elif index_key and bbox:
-        sql = ("SELECT f.osm, f.kind, f.tags, f.geom FROM keyidx k JOIN feat_rt r ON r.fid = k.fid "
-               "JOIN feat f ON f.fid = k.fid WHERE k.key = ? AND r.maxlon >= ? AND r.minlon <= ? "
-               "AND r.maxlat >= ? AND r.minlat <= ?")
-        params = [index_key, bbox[1], bbox[3], bbox[0], bbox[2]]
-    elif index_key:
-        sql = "SELECT f.osm, f.kind, f.tags, f.geom FROM keyidx k JOIN feat f ON f.fid = k.fid WHERE k.key = ?"
-        params = [index_key]
+        sql = (f"SELECT f.osm, f.kind, f.tags, f.geom FROM feat_rt r CROSS JOIN keyidx k ON k.fid = r.fid AND {kin} "
+               f"JOIN feat f ON f.fid = r.fid WHERE {box}")
+        params = [*keys, bbox[1], bbox[3], bbox[0], bbox[2]]
+    elif keys and bbox:
+        sql = (f"SELECT f.osm, f.kind, f.tags, f.geom FROM keyidx k JOIN feat_rt r ON r.fid = k.fid "
+               f"JOIN feat f ON f.fid = k.fid WHERE {kin} AND {box}")
+        params = [*keys, bbox[1], bbox[3], bbox[0], bbox[2]]
+    elif keys:
+        sql = f"SELECT f.osm, f.kind, f.tags, f.geom FROM keyidx k JOIN feat f ON f.fid = k.fid WHERE {kin}"
+        params = list(keys)
     elif bbox:
-        sql = ("SELECT f.osm, f.kind, f.tags, f.geom FROM feat_rt r JOIN feat f ON f.fid = r.fid "
-               "WHERE r.maxlon >= ? AND r.minlon <= ? AND r.maxlat >= ? AND r.minlat <= ?")
+        sql = f"SELECT f.osm, f.kind, f.tags, f.geom FROM feat_rt r JOIN feat f ON f.fid = r.fid WHERE {box}"
         params = [bbox[1], bbox[3], bbox[0], bbox[2]]
     else:
         sql = "SELECT osm, kind, tags, geom FROM feat"
     types = {"n": "node", "w": "way", "r": "relation"}
     allowed = {types[c] for c in otype if c in types}
+    seen: set[str] = set()
     for osm, kind, tags, geom in db.execute(sql, params):
-        if osm.split("/")[0] not in allowed:
+        if osm.split("/")[0] not in allowed or (keys and len(keys) > 1 and osm in seen):
             continue
         t = json.loads(tags)
         if match(t, conds):
+            if keys and len(keys) > 1:
+                seen.add(osm)
             yield osm, kind, t, geom
 
 

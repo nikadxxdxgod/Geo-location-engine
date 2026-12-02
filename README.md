@@ -48,7 +48,27 @@ Accuracy depends on three things:
 - how complete OpenStreetMap is in the area;
 - whether Street View covers it.
 
-First real test: a window photo with no EXIF data and no readable text except lettering on a railway car. The reported radius was ±100 m; the true position was about 10 m away.
+### Test results so far
+
+Real photos and a video, no EXIF, no reverse image search (no uploads), answers checked against the truth:
+
+| Material | What the engine said | Truth |
+|---|---|---|
+| Window photo over a rail yard: a landmark tower, lettering on a railway car | camera point ±100 m | ~10 m away |
+| Street photo of a decorated facade, no text | country and city from the architecture; ~7,000 views in fixed directions missed the building; `facade_targets` (facades facing open space) then found it among 2,110 aimed views, confirmed on 4 invariant features; camera ±15 m | city and building correct |
+| Park photo, background blurred (portrait mode), people in front | country only | correct country; the place has no Street View |
+| 15 s selfie video, 768×576, nothing readable | no location claimed | — |
+
+With a unique landmark, text or infrastructure the engine is precise; with only an architectural style it
+reaches the right city and, with aimed facade views, the building; with a blurred background and no Street View it says so instead of guessing. Reverse image search, which
+was off in these tests, is usually the fastest route for photos of known buildings.
+
+### Known limitations
+
+- Ranking street views runs on the CPU at about 4–5 views per second; a city-wide sweep takes an hour. Narrow
+  first (`facade_targets`, region packs, landmarks).
+- Street View rarely covers pedestrian squares, parks and monastery grounds; use `img_search` there.
+- OCR of small or blurred scene text is unreliable in every script; treat it as a hypothesis.
 
 ## Install
 
@@ -166,7 +186,9 @@ Rules for changes are in [AGENTS.md](AGENTS.md).
 - [x] First region pack added by Geo Engine: Georgia (`regions/ge`): admin table, area codes → municipality, sourced clues
 - [x] Landmark-bearing filter tied to the candidate board (`tools/landmark_filter.py`)
 - [ ] Later, optional: team mode with several agents on one case
-- [ ] Test set with known answers, run on several agents
+- [x] First test round with known answers (above); bugs it found are fixed (OCR, local OSM speed, key-regex filters, output folders)
+- [x] Keyword image search (`tools/img_search.py`) and facade targets (`tools/facade_targets.py`)
+- [ ] Larger test set, run on several agents
 - [ ] Offer the Georgia pack and the Windows fix to geo-sleuth upstream
 
 ## License
