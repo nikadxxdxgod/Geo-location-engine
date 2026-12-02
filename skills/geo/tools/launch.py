@@ -27,6 +27,8 @@ INTERNAL_TOOLS = {"launch", "uvshim"}
 REVIMG_VALUE_OPTS = {"--out-dir", "--engines", "--query", "--text-engines", "--proxy", "--exclude",
                      "--similar-pages", "--similar-sheet"}
 CONSENT_HINT = "Add --allow-upload only if the user allowed uploading this photo in this conversation."
+# output options whose folder some geo-sleuth scripts expect to exist already (gsv.py sheet --out sv/x.jpg failed)
+OUTPUT_OPTS = {"--out", "--sheet", "--heat", "--save", "--geojson", "--draw"}
 
 
 def say(msg: str) -> None:
@@ -111,7 +113,16 @@ def gate_uploads(name: str, args: list[str]) -> list[str] | None:
     return args
 
 
+def make_output_dirs(args: list[str]) -> None:
+    for opt, val in zip(args, args[1:]):
+        if opt in OUTPUT_OPTS and not val.startswith("-"):
+            parent = Path(val).parent
+            if str(parent) not in ("", ".") and not parent.exists():
+                parent.mkdir(parents=True, exist_ok=True)
+
+
 def run(target: Path, args: list[str]) -> int:
+    make_output_dirs(args)
     env = os.environ
     env["CLAUDE_SKILL_DIR"] = str(VENDOR)  # geo-sleuth's own commands refer to its folder by this name
     env["GEO_SKILL_DIR"] = str(SKILL)

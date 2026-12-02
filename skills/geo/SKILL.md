@@ -72,8 +72,11 @@ of a Geo Engine checkout, or else in `./geo-cases/` (with a `.gitignore` so git 
    other constraints.
 6. **Report in the user's language**, with the evidence image, coordinates ± radius, heading, the tier table
    and what is not settled. Keep `board check` green before reporting.
-7. **Context:** images are expensive. One photo per session; look at crops and contact sheets, not every tile.
-8. **Privacy:** never write a case's place, coordinates or photos into files that are shared or committed
+7. **Street-view ranking at scale:** `match rank` compares at most `--max-candidates` views (default 400) and drops the
+   rest; pass a value ≥ the number of views × `--spread-headings`. Global scoring runs on the CPU at roughly
+   4–5 views per second, so sweep the most likely streets first.
+8. **Context:** images are expensive. One photo per session; look at crops and contact sheets, not every tile.
+9. **Privacy:** never write a case's place, coordinates or photos into files that are shared or committed
    (READMEs, examples, issues): a solved case can show where someone lives. Use it only on photos the user
    may analyze, never to find a person who has not agreed to be found.
 

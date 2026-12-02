@@ -282,6 +282,7 @@ def cmd_build(a) -> None:
     flush()
     print(f"  indexing ({time.time() - t0:.0f}s so far)…", file=sys.stderr)
     db.execute("CREATE INDEX keyidx_key ON keyidx(key)")
+    db.execute("CREATE INDEX keyidx_fid ON keyidx(fid, key)")   # small-bbox queries: R*Tree first, then the key
     meta = {"region": p["id"], "name": p["name"], "source": p["urls"]["pbf"],
             "pbf_mtime": time.strftime("%Y-%m-%d %H:%M", time.gmtime(pbf.stat().st_mtime)),
             "built": time.strftime("%Y-%m-%d %H:%M"), "bbox": json.dumps([bb[2], bb[0], bb[3], bb[1]]),
@@ -371,6 +372,19 @@ def regions() -> list[tuple[Path, dict]]:
     return out
 
 
+def open_db(f) -> sqlite3.Connection:
+    """Read-only connection; databases built before the (fid, key) index get it once (about a minute)."""
+    c = sqlite3.connect(f"file:{f}?mode=ro", uri=True)
+    if not c.execute("SELECT 1 FROM sqlite_master WHERE name = 'keyidx_fid'").fetchone():
+        c.close()
+        print(f"one-time upgrade of {Path(f).name}: adding a (fid, key) index for fast small-area queries …", file=sys.stderr)
+        w = sqlite3.connect(f)
+        w.execute("CREATE INDEX IF NOT EXISTS keyidx_fid ON keyidx(fid, key)")
+        w.commit(); w.close()
+        c = sqlite3.connect(f"file:{f}?mode=ro", uri=True)
+    return c
+
+
 def pick_db(bbox, region: str | None) -> tuple[sqlite3.Connection, dict]:
     regs = regions()
     if not regs:
@@ -379,11 +393,11 @@ def pick_db(bbox, region: str | None) -> tuple[sqlite3.Connection, dict]:
         p = resolve_region(region)
         for f, m in regs:
             if m["region"] == p["id"]:
-                return sqlite3.connect(f"file:{f}?mode=ro", uri=True), m
+                return open_db(f), m
         sys.exit(f"region {p['id']} is not built locally")
     for f, m in regs:
         if covers(m, bbox):
-            return sqlite3.connect(f"file:{f}?mode=ro", uri=True), m
+            return open_db(f), m
     sys.exit("no local region covers this whole bbox: use osm.py (Overpass), or fetch/build that country "
              "(an empty local answer outside a region would look like 'nothing here')")
 
@@ -402,7 +416,13 @@ def query(db, conds, bbox, otype: str = "nwr"):
     """Yield (osm, kind, tags, geom_blob) matching the filter, inside bbox (s,w,n,e) if given."""
     index_key = next((k for op, k, v in conds if op in ("has", "eq", "re") and not NOINDEX.match(k)), None)
     params = []
-    if index_key and bbox:
+    small = bbox is not None and (bbox[2] - bbox[0]) * (bbox[3] - bbox[1]) < 0.01   # ≈ 10 × 10 km
+    if index_key and small:
+        # small area: the R*Tree first, then the key (key first would walk every 'highway' in the country per call)
+        sql = ("SELECT f.osm, f.kind, f.tags, f.geom FROM feat_rt r CROSS JOIN keyidx k ON k.fid = r.fid AND k.key = ? "
+               "JOIN feat f ON f.fid = r.fid WHERE r.maxlon >= ? AND r.minlon <= ? AND r.maxlat >= ? AND r.minlat <= ?")
+        params = [index_key, bbox[1], bbox[3], bbox[0], bbox[2]]
+    elif index_key and bbox:
         sql = ("SELECT f.osm, f.kind, f.tags, f.geom FROM keyidx k JOIN feat_rt r ON r.fid = k.fid "
                "JOIN feat f ON f.fid = k.fid WHERE k.key = ? AND r.maxlon >= ? AND r.minlon <= ? "
                "AND r.maxlat >= ? AND r.minlat <= ?")

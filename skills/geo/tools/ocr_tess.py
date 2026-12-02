@@ -145,7 +145,9 @@ def cmd_setup(a) -> None:
 
 def tess_run(tess: str, img_path: Path, lang: str, psm: int) -> list[dict]:
     env = dict(os.environ, TESSDATA_PREFIX=str(tessdata_dir()), OMP_THREAD_LIMIT="1")
-    r = subprocess.run([tess, str(img_path), "stdout", "-l", lang, "--psm", str(psm), "tsv"],
+    # TSV through -c instead of the "tsv" config file: setup trims share/tessdata, configs/ included
+    r = subprocess.run([tess, str(img_path), "stdout", "-l", lang, "--psm", str(psm),
+                        "-c", "tessedit_create_tsv=1", "-c", "tessedit_create_txt=0"],
                        capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
     if r.returncode:
         raise RuntimeError(r.stderr.strip()[:300])
