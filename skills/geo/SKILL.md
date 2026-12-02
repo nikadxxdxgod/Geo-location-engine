@@ -57,12 +57,18 @@ of a Geo Engine checkout, or else in `./geo-cases/` (with a `.gitignore` so git 
    (landuse, leisure, natural…) come back as polygons.
 4. **OSM land-use is incomplete** (e.g. `landuse=railway` misses big rail yards): enumerate from the lines
    themselves — `"SKILL_DIR/geo" track_density rails.geojson --min 6 --out yards.json`.
-5. **Landmark first, then filter all candidates by geometry.** When a unique tall landmark is visible,
-   confirm its identity with Street View (`gsv sheet --points … --toward <landmark>`), then test every
-   candidate area for whether that landmark can fall where it is in the frame (bearing vs. heading,
-   phone main camera ≈ 26 mm ⇒ f ≈ 1.0 × image width in px for a portrait 3:4 frame, ≈ 0.75 × width
-   for a landscape 4:3 frame; zoomed shots are longer). Use a second landmark or a building edge as an
-   independent constraint. `tower_match` alone matches too many places in a dense city; use it only with
+5. **Landmark first, then filter all candidates by geometry.** When a unique landmark is visible (tower,
+   spire, peak), confirm its identity with Street View (`gsv sheet --points … --toward <landmark>`), measure
+   its pixel column x on the upright photo, then test every candidate area at once:
+   `"SKILL_DIR/geo" landmark_filter --photo photo.jpg --landmark "<name>:<lat>,<lon>:x=<px>" … --board board.json`
+   - two landmarks constrain the position by their angular separation; one landmark needs a heading
+     constraint: `--heading DEG:TOL`, `--across lines.geojson:TOL` (looking across rails, a river, a road)
+     or `--along lines.geojson:TOL`;
+   - focal length: `--focal35 26` (phone main camera, default), a range such as `24:50` when zoom is unknown;
+   - `--apply` records a computed clue with `--for` the areas that fit and `--against` those that don't, and
+     prints `board exclude` commands for the no-fit areas (use them only when the landmark's identity is confirmed);
+   - a fit means "geometrically possible": confirm the best points with Street View or `pose solve/check`.
+   `tower_match` (towers not yet identified) matches too many places in a dense city; use it only with
    other constraints.
 6. **Report in the user's language**, with the evidence image, coordinates ± radius, heading, the tier table
    and what is not settled. Keep `board check` green before reporting.
@@ -81,6 +87,7 @@ of a Geo Engine checkout, or else in `./geo-cases/` (with a `.gitignore` so git 
 | `ocr_tess setup --langs <code>,eng` · `ocr_tess read IMG --lang <code>+eng --out f.json --draw f.png` · `ocr_tess langs` | Tesseract OCR for scripts RapidOCR can't read; installs Tesseract locally without admin |
 | `regions list` · `regions show <cc>` · `clues lookup <kind> "<value>" --country <cc>` | country packs: geo-sleuth's 16 plus Geo Engine's in `regions/` (GE Georgia); lookups such as area code → municipality, admin tables, clue index |
 | `track_density rails.geojson [--min 6] [--cell 60] [--out yards.json]` | clusters where many tracks run side by side (rail yards) from `osm geom` lines |
+| `landmark_filter --photo IMG --landmark NAME:lat,lon:x=PX [...] [--across F.geojson:15] (--board board.json [--apply] \| --areas F \| --bbox s,w,n,e)` | which candidate areas can put identified landmarks at their observed angles; records evidence on the board |
 | `tower_match rails.geojson tall.geojson --x 303,376,437 [--width 1536]` | camera points along yards that explain several towers' x-positions (weak alone) |
 | `geojson_areas file.geojson [--top N] [--out pts.json]` | polygons by area with centroids |
 | `sync_upstream [--ref <commit>]` | maintainer: refresh `vendor/geo-sleuth` from upstream (then re-apply NOTICE.md changes) |
@@ -89,5 +96,5 @@ of a Geo Engine checkout, or else in `./geo-cases/` (with a `.gitignore` so git 
 
 A window photo over a rail yard, no EXIF, no upload: railway lettering → country; skyline → city;
 `track_density` → 33 yard clusters; Street View confirmed a landmark tower; only one yard puts that tower
-at its observed angle (−17°) when looking across the tracks; a nearby block's edge gave the second
+at its observed angle (−17°) when looking across the tracks (today: `landmark_filter --across rails.geojson`); a nearby block's edge gave the second
 constraint (35.4° measured vs 35.5° computed). Reported ±100 m; the true position was ~10 m away.

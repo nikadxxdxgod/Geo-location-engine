@@ -164,8 +164,8 @@ Rules for changes are in [AGENTS.md](AGENTS.md).
 - [x] Local OpenStreetMap extracts for any country or region (`tools/osm_local.py`)
 - [x] OCR for scripts RapidOCR can't read (`tools/ocr_tess.py`)
 - [x] First region pack added by Geo Engine: Georgia (`regions/ge`): admin table, area codes → municipality, sourced clues
-- [ ] Landmark-bearing filter as a script tied to the candidate board
-- [ ] Team mode: several agents on one case (second opinion, blind ensemble, split work)
+- [x] Landmark-bearing filter tied to the candidate board (`tools/landmark_filter.py`)
+- [ ] Later, optional: team mode with several agents on one case
 - [ ] Test set with known answers, run on several agents
 - [ ] Offer the Georgia pack and the Windows fix to geo-sleuth upstream
 

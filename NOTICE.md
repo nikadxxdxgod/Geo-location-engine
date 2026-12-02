@@ -30,11 +30,11 @@ Paths are relative to `skills/geo/` unless they start with `/`.
 | Python pinned to 3.12 for the scripts | launchers | the OCR package has no wheels for 3.13+ |
 | OCR for scripts RapidOCR cannot read (Georgian, Armenian, Hebrew, Arabic, Thai…): RapidOCR's detector finds text boxes, Tesseract reads them (+ a whole-image pass); Tesseract is installed locally from conda-forge via micromamba (SHA-256-checked, no admin), language models from tessdata_best | `tools/ocr_tess.py`, `SKILL.md` | RapidOCR returned nothing for Georgian lettering |
 | Local OpenStreetMap per country: download a Geofabrik extract once, build a SQLite database (R*Tree + tag-key index), query it with Overpass filter syntax (`geom`, `find`, `near`); output format of `osm.py`, plus multipolygon relations | `tools/osm_local.py` | Overpass queries took 40 s – 5 min and often failed under load |
-| Rail-yard finder from OSM track lines (`landuse=railway` is incomplete in places) | `tools/track_density.py` | candidate areas for photos over rail yards |
+| Rail-yard finder from OSM track lines (`landuse=railway` is incomplete in places); output readable by `board.py add --from` and `landmark_filter` | `tools/track_density.py` | candidate areas for photos over rail yards |
 | Multi-tower bearing matcher | `tools/tower_match.py` | camera search from several landmark x-positions (use with other constraints) |
 | Polygon areas / centroids helper | `tools/geojson_areas.py` | — |
 | Georgia region pack: admin table from OSM (regions, autonomous republics, municipalities; de facto and de jure trees explained), landline area code → municipality lookup, 12 sourced clue entries (phone codes, plates, scripts, Svan towers, metro, climate) | `regions/ge/`, `/scripts/build_ge_pack.py` | geo-sleuth had no Georgia pack; loaded through `GEO_SLEUTH_REGIONS` by the launcher |
-| Landmark-first geometry filter written into the method | `SKILL.md` §3.5 | the step that solved the first real test |
+| Landmark-bearing filter: samples every candidate area, solves the heading per point from identified landmarks' pixel columns (two landmarks, or one plus a heading / across-line / along-line constraint, optional focal range), reports fit / no fit per area and records a computed clue and evidence on the candidate board | `tools/landmark_filter.py`, `SKILL.md` §3.5 | the step that solved the first real test, now a script instead of hand calculation |
 | Local registration helper | `/scripts/register-local.mjs` | develop the plugin from a local folder |
 
 ## Third-party data and services

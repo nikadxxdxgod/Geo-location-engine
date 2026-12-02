@@ -1,10 +1,11 @@
-"""კოშკების კუთხეებით კამერის ძებნა.
+"""Camera search from several towers whose identity is NOT known yet.
 
-ფოტოში რამდენიმე მაღალი შენობის ჰორიზონტალური პოზიცია (px) ვიცით. თითოეული შესაძლო კამერის წერტილისთვის
-(რკინიგზის მკვრივი უჯრების გარშემო) და ფოკუსური მანძილისთვის ვამოწმებთ: არსებობს თუ არა OSM-ის მაღალი შენობები
-ისეთ აზიმუტებზე, რომ ფოტოს სამივე კოშკი ერთდროულად აიხსნას (ერთი საერთო მიმართულებით).
+The photo shows several tall buildings at known pixel columns (--x). For camera points around dense track
+cells and a range of focal lengths, check whether some OSM tall buildings sit at bearings that explain all
+of them at once (one shared heading). Weak alone in a dense city: many places match. When the landmarks
+are identified, use landmark_filter.py instead.
 
-გამოყენება: tower_match.py rails.geojson tall.geojson --x 303,376,437 --width 1536 [--top 20] [--out cams.json]
+Usage: tower_match.py rails.geojson tall.geojson --x 303,376,437 --width 1536 [--top 20] [--out cams.json]
 """
 import json, math, sys
 from collections import defaultdict
@@ -17,7 +18,9 @@ TOP = int(a[a.index("--top") + 1]) if "--top" in a else 20
 TOL = float(a[a.index("--tol") + 1]) if "--tol" in a else 0.6
 MINTR = int(a[a.index("--min-tracks") + 1]) if "--min-tracks" in a else 4
 
-LAT0 = 41.72
+_g0 = json.load(open(rails, encoding="utf-8"))
+_lats = [p[1] for f in _g0["features"] if f["geometry"]["type"] == "LineString" for p in f["geometry"]["coordinates"]]
+LAT0 = sum(_lats) / len(_lats) if _lats else 0.0   # local metres around the data's own latitude
 KX, KY = 111320 * math.cos(math.radians(LAT0)), 110540
 
 
