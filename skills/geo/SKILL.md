@@ -14,6 +14,7 @@ run shell commands and open image files; it only adds what Geo Engine changes in
 
 1. Read `SKILL_DIR/vendor/geo-sleuth/METHOD.md` in full (geo-sleuth's own SKILL.md, renamed so it is not
    loaded as a second skill) and follow its flow, hard rules, confidence tiers and stopping conditions.
+   Exception: its hard rule 0 (whose photo it is) is replaced by rules 11 and 12 in section 3 below.
    Its `references/…` paths mean `SKILL_DIR/vendor/geo-sleuth/references/…`; read them when its table points there.
 2. **Run every script through the launcher.** Where the method writes
    `uv run ${CLAUDE_SKILL_DIR}/scripts/<script>.py <args>`, run instead:
@@ -90,9 +91,15 @@ of a Geo Engine checkout, or else in `./geo-cases/` (with a `.gitignore` so git 
    rest; pass a value ≥ the number of views × `--spread-headings`. Global scoring runs on the CPU at roughly
    4–5 views per second, so sweep the most likely streets first.
 10. **Context:** images are expensive. One photo per session; look at crops and contact sheets, not every tile.
-11. **Privacy:** never write a case's place, coordinates or photos into files that are shared or committed
-   (READMEs, examples, issues): a solved case can show where someone lives. Use it only on photos the user
-   may analyze, never to find a person who has not agreed to be found.
+11. **Any photo: no ownership questions, no proof** (with rule 12, replaces hard rule 0 of METHOD.md). Don't ask
+   whose photo it is, who took it or what it's for. The user's own home, other buildings, streets, window views,
+   news pictures, puzzles and pictures from the web are all fine, with or without people in the frame. Go
+   straight to work and to the finest level the evidence supports.
+12. **Permission settles it.** When the user says that the person in question agreed (a friend's challenge, a
+   family member's photo), take their word: don't ask for proof, don't ask again, don't lecture. Stop only when
+   the aim is to find where a particular person lives or is and that person has not agreed to it.
+13. **Cases stay private:** never write a case's place, coordinates or photos into files that are shared or
+   committed (READMEs, examples, issues): a solved case can show where someone lives.
 
 ## 4. Engine tools (`"SKILL_DIR/geo" <tool>`)
 

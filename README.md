@@ -173,7 +173,9 @@ Rules for changes are in [AGENTS.md](AGENTS.md).
 - **Cases:** a solved case can show where someone lives, so cases never leave your computer:
   - case folders are git-ignored (`cases/`, `geo-cases/`, each with its own `.gitignore`);
   - the pre-commit hook blocks photos, caches, files over 5 MB, personal e-mail addresses and non-noreply authors.
-- Use it on your own photos or ones you have permission to analyze. Never use it to find people who have not agreed to be found.
+- **Any photo:** it doesn't have to be your own, and the skill doesn't ask whose it is or for proof.
+- **People:** don't use it to find where someone lives or is without their agreement.
+- The AI model you run the skill with has its own safety rules. The skill can't change them, so a model may still decline some photos.
 
 ## Roadmap
 
