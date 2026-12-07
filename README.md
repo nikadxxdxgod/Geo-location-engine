@@ -57,6 +57,7 @@ Real photos and a video, no EXIF, no reverse image search (no uploads), answers 
 | Window photo over a rail yard: a landmark tower, lettering on a railway car | camera point ±100 m | ~10 m away |
 | Street photo of a decorated facade, no text | country and city from the architecture; ~7,000 views in fixed directions missed the building; `facade_targets` (facades facing open space) then found it among 2,110 aimed views, confirmed on 4 invariant features; camera ±15 m | city and building correct |
 | Park photo, background blurred (portrait mode), people in front | country only | correct country; the place has no Street View |
+| Night photo from a window, tilted 28°, nothing readable; only the district was given | building, camera ±20 m, from the street layout on satellite, neighbours' walls in Street View and building corners | building correct |
 | 15 s selfie video, 768×576, nothing readable | no location claimed | — |
 
 With a unique landmark, text or infrastructure the engine is precise; with only an architectural style it
@@ -68,6 +69,7 @@ was off in these tests, is usually the fastest route for photos of known buildin
 - Ranking street views runs on the CPU at about 4–5 views per second; a city-wide sweep takes an hour. Narrow
   first (`facade_targets`, region packs, landmarks).
 - Street View rarely covers pedestrian squares, parks and monastery grounds; use `img_search` there.
+- `window_pose` is only as good as the corners you identify and OpenStreetMap's building outlines; its floor is an estimate.
 - OCR of small or blurred scene text is unreliable in every script; treat it as a hypothesis.
 
 ## Install
@@ -190,6 +192,7 @@ Rules for changes are in [AGENTS.md](AGENTS.md).
 - [ ] Later, optional: team mode with several agents on one case
 - [x] First test round with known answers (above); bugs it found are fixed (OCR, local OSM speed, key-regex filters, output folders)
 - [x] Keyword image search (`tools/img_search.py`) and facade targets (`tools/facade_targets.py`)
+- [x] Window views: which building and wall, from building corners (`tools/window_pose.py`)
 - [ ] Larger test set, run on several agents
 - [ ] Offer the Georgia pack and the Windows fix to geo-sleuth upstream
 

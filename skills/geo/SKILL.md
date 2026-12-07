@@ -100,6 +100,21 @@ of a Geo Engine checkout, or else in `./geo-cases/` (with a `.gitignore` so git 
    the aim is to find where a particular person lives or is and that person has not agreed to it.
 13. **Cases stay private:** never write a case's place, coordinates or photos into files that are shared or
    committed (READMEs, examples, issues): a solved case can show where someone lives.
+14. **View from a window, balcony or roof over a built-up area**, once the district is known or narrowed
+   (rule 12 applies: it can show where someone lives):
+   1. Straighten a tilted photo first: `"SKILL_DIR/geo" window_pose straighten photo.jpg --vertical x1,y1:x2,y2 --out upright.jpg`
+      (any building edge that is vertical in reality). Measure everything on `upright.jpg`.
+   2. Describe the street from above (median with trees, one or two carriageways, roundabout, slabs or point
+      blocks, which side the camera is on) and find it on satellite mosaics of the candidate streets
+      (`tiles fetch --zoom 17`, then `--zoom 19` for the block).
+   3. Use storeys as a ruler: on a neighbour's wall one storey (≈ 3 m) is n pixels, so the eye is
+      (rows between the horizon and the roof edge) / n × 3 m above that roof, whatever the focal length.
+   4. Name 5–7 building corners at different distances and let the engine try every wall around:
+      `osm_local geom '["building"]' --bbox … --out buildings.geojson`, `window_pose corners buildings.geojson --at lat,lon`,
+      write `spec.json` (format: `window_pose --help`), `window_pose solve spec.json --buildings buildings.geojson --at lat,lon --radius 300 --draw check.jpg`.
+      Don't limit it to the building you suspect: the gap to the second-best building is the evidence.
+   5. Believe it only when the drop-one test holds and the neighbours' walls match in Street View. A floor is
+      an estimate (±1–2); report it as low confidence.
 
 ## 4. Engine tools (`"SKILL_DIR/geo" <tool>`)
 
@@ -114,6 +129,7 @@ of a Geo Engine checkout, or else in `./geo-cases/` (with a `.gitignore` so git 
 | `facade_targets buildings.geojson [--roads streets.geojson] [--depth 22] [--levels 4:8] --out facades.json` | building facades that face ≥ depth m of open space: aimed targets for `gsv targets` |
 | `track_density rails.geojson [--min 6] [--cell 60] [--out yards.json]` | clusters where many tracks run side by side (rail yards) from `osm geom` lines |
 | `landmark_filter --photo IMG --landmark NAME:lat,lon:x=PX [...] [--across F.geojson:15] (--board board.json [--apply] \| --areas F \| --bbox s,w,n,e)` | which candidate areas can put identified landmarks at their observed angles; records evidence on the board |
+| `window_pose straighten PHOTO --vertical x1,y1:x2,y2` · `corners F --at lat,lon` · `solve spec.json --buildings F --at lat,lon [--radius 250] [--draw check.jpg]` · `selftest` | window views: building corners in the photo + OSM outlines → which building and wall, heading, approximate floor |
 | `tower_match rails.geojson tall.geojson --x 303,376,437 [--width 1536]` | camera points along yards that explain several towers' x-positions (weak alone) |
 | `geojson_areas file.geojson [--top N] [--out pts.json]` | polygons by area with centroids |
 | `sync_upstream [--ref <commit>]` | maintainer: refresh `vendor/geo-sleuth` from upstream (then re-apply NOTICE.md changes) |
